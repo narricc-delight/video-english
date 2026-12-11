@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看影片學英文：George Goes to School</title>
+<meta name="claude:search" content="An English listening lesson page built around a cartoon episode in which a curious monkey visits a classroom, for junior-high learners in Taiwan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lesson-style.css">
+</head>
+<body>
+<!-- 這一課的內容：改這裡就好。畫面和功能在 lesson-engine.js、外觀在 lesson-style.css -->
+<script>
+window.LESSON = {
+  "id": "george-school",
+  "title": "George Goes to School",
+  "grade": "八年級",
+  "vid": "hd-5aowOJX4",
+  "pdf": "george-school-worksheet.pdf",
+  "lang": "en-US",
+  "roles": {"a": {"emoji": "👧", "color": "#2a6f97"}, "g": {"emoji": "🐵", "color": "#8a5a2b"}, "m": {"emoji": "👩‍🏫", "color": "#6a4c93"}, "k": {"emoji": "🧒", "color": "#1b998b"}},
+  "pitch": {"Allie": 1.35, "George": 1.6, "Mrs. Gold": 1.0, "Kids": 1.45, "Man": 0.8},
+  "scenes": [
+    [0, 31, "George waits for an important call from Allie.", "喬治熬夜等艾莉打來的重要電話。"],
+    [31, 79, "Allie tells George her big news.", "艾莉告訴喬治一個大消息。"],
+    [79, 128, "They go shopping for school tools.", "他們一起去買上學用品。"],
+    [128, 181, "George is invited to school as a guest monkey.", "喬治受邀當一天的客座猴子。"],
+    [181, 235, "George rides the bus to kindergarten.", "喬治搭校車去幼稚園。"],
+    [235, 278, "Circle time begins.", "圍圈時間開始了。"],
+    [278, 358, "The class shares favorite movements. George has an accident.", "大家分享最喜歡的動作，喬治闖了小禍。"],
+    [358, 430, "George tries to learn the rules of kindergarten.", "喬治努力學習幼稚園的規矩。"],
+    [430, 484, "Mrs. Gold asks the class to draw a castle.", "Mrs. Gold 請大家畫一座城堡。"],
+    [484, 551, "George has an idea: build a real castle!", "喬治有個點子：蓋一座真的城堡！"],
+    [551, 605, "Everyone works together to build the castle.", "大家一起合作蓋城堡。"],
+    [605, 693, "Mrs. Gold sees the castle. George goes home.", "Mrs. Gold 看到城堡，喬治回家了。"]
+  ],
+  "vocab": [
+    ["kindergarten", "n.", "幼稚園", "My little sister goes to kindergarten every morning.", "我妹妹每天早上去幼稚園。", 61],
+    ["unbelievable", "adj.", "難以置信的", "The ending of the movie was unbelievable!", "那部電影的結局真令人難以置信！", 39],
+    ["exactly", "adv.", "確切地；正好", "The train leaves at exactly seven o’clock.", "火車正好七點開。", 97],
+    ["guest", "n.", "客人", "We have two guests for dinner tonight.", "我們今晚有兩位客人來吃晚餐。", 159],
+    ["discover", "v.", "發現", "Tom discovered a little cat under his bed.", "湯姆在床底下發現一隻小貓。", 181],
+    ["exciting", "adj.", "令人興奮的", "The basketball game was really exciting.", "那場籃球比賽真刺激。", 181],
+    ["favorite", "adj.", "最喜愛的", "Blue is my favorite color.", "藍色是我最喜歡的顏色。", 286],
+    ["accident", "n.", "意外", "Nobody was hurt in the car accident.", "那場車禍沒有人受傷。", 344],
+    ["rule", "n.", "規則", "We must follow the school rules.", "我們必須遵守校規。", 358],
+    ["castle", "n.", "城堡", "The old castle stands on a hill.", "那座古老的城堡矗立在山丘上。", 447],
+    ["wonderful", "adj.", "很棒的", "We had a wonderful time at the beach.", "我們在海邊玩得很開心。", 368],
+    ["imagination", "n.", "想像力", "Children have a lot of imagination.", "小孩子有很多想像力。", 628],
+    ["together", "adv.", "一起", "Let’s do our homework together.", "我們一起寫功課吧。", 628]
+  ],
+  "phrases": [
+    [31, 38, 1, "The next morning, George ___ to the clubhouse.", "raced", "隔天早上，喬治飛奔到俱樂部小屋。"],
+    [235, 244, 1, "George couldn’t ___ his eyes.", "believe", "喬治簡直不敢相信自己的眼睛。"],
+    [181, 191, 1, "George discovered that just going to school was ___.", "exciting", "喬治發現光是去上學就很令人興奮。"],
+    [0, 9, 2, "Most nights in the country, George ___ for an important call.", "waited up", "在鄉下的大部分夜晚，喬治都熬夜等一通重要的電話。"],
+    [244, 253, 2, "He’d never seen such ___ in one room before.", "interesting stuff", "他從沒在一個房間裡看過這麼多有趣的東西。"],
+    [358, 364, 2, "George tried to learn the ___ of kindergarten.", "rules", "喬治努力學習幼稚園的規矩。"],
+    [407, 417, 2, "Kindergarten is ___ it looks.", "harder than", "幼稚園比看起來還難。"],
+    [526, 532, 3, "Maybe castles weren’t ___.", "allowed in kindergarten", "也許幼稚園裡不准蓋城堡。"],
+    [551, 558, 3, "It’s not easy ___, but George found a way.", "building a castle", "蓋城堡不容易，但喬治想到了辦法。"],
+    [647, 655, 2, "It was also good being a plain old ___ monkey.", "regular", "當一隻平凡的普通猴子也很好。"]
+  ],
+  "quiz": [
+    ["What is Allie’s big news?", ["She is going to kindergarten.", "She has a new pet.", "She is moving away.", "It is her birthday."], 0, 39],
+    ["Why does Allie choose her backpack?", ["It is the cheapest.", "It holds the most stuff.", "It is George’s favorite.", "It has a lion on it."], 1, 97],
+    ["What does George get “just for luck”?", ["A ruler", "A cowboy belt", "A brand new yellow pencil", "Binoculars"], 2, 167],
+    ["What is Allie’s favorite movement?", ["Moving like a snake", "Swinging like a monkey", "A forward back bend walkover handstand", "Running like a chipmunk"], 2, 295],
+    ["What does Mrs. Gold ask the class to do?", ["Build a submarine", "Draw a castle they would like to live in", "Sing a song", "Clean the sand table"], 1, 454],
+    ["What does George decide to do instead?", ["Draw a submarine", "Go home early", "Build a real castle", "Play at the water table"], 2, 484],
+    ["What does George use his yellow pencil for?", ["A construction level", "A flag", "A sword", "A drawing tool"], 0, 593],
+    ["What is the lesson at the end?", ["Always stay in your seat.", "You can do amazing things with imagination and teamwork.", "Monkeys can’t go to school.", "Castles are only for kings."], 1, 628]
+  ],
+  "useful": [
+    ["📞 邀請與約定", [[11, 18, "Can you come over?", "你可以過來嗎？", "邀請別人來家裡"], [11, 20, "Meet me at the clubhouse tomorrow.", "明天在俱樂部小屋跟我碰面。", "Meet me at + 地點"], [16, 22, "Don’t forget!", "別忘了！", "提醒別人"], [39, 45, "Are you ready?", "你準備好了嗎？", "開始前確認"], [142, 150, "Guess what?", "你猜怎麼著？", "要說好消息時的開頭"]]],
+    ["🏫 學校與上課", [[235, 240, "Time to take your seats.", "該回座位坐好了。", "Time to + 動詞原形"], [261, 270, "Would you mind hanging up your backpack?", "可以請你把背包掛起來嗎？", "Would you mind + V-ing? 客氣地請求"], [253, 261, "I’m sorry, but you’ll have to play with that later.", "抱歉，你得等一下再玩那個。", "I’m sorry, but… 委婉拒絕"], [286, 295, "Would you like to start?", "你想先開始嗎？", "Would you like to + 動詞原形"], [474, 484, "I’ll be right outside if you need me.", "如果需要我，我就在外面。", "if 條件句"]]],
+    ["💛 鼓勵與安慰", [[181, 186, "Have fun!", "玩得開心！", "送別或祝福"], [344, 348, "It’s all right.", "沒關係。", "安慰別人"], [344, 351, "I know it was an accident.", "我知道那是個意外。", "accident＝意外"], [344, 351, "We’ll fix it later.", "我們等一下再修好它。", "will 表示未來"], [311, 316, "That was lovely.", "那真是太棒了。", "稱讚別人的表現"]]],
+    ["💡 想法與合作", [[501, 506, "What are you doing, George?", "喬治，你在做什麼？", "影片裡口語省略了 are"], [508, 514, "Let’s go!", "我們走吧！／開始吧！", "Let’s + 動詞原形"], [534, 542, "I’ll be right there.", "我馬上過去。", "回應別人的呼叫"], [612, 620, "It was George’s idea, but we helped.", "這是喬治的點子，但我們有幫忙。", "but 連接兩個句子"], [628, 640, "It’s amazing what you can do when you work together.", "大家一起合作，能做到的事真是驚人。", "影片原句多了 use your imagination and"]]]
+  ],
+  "preds": [
+    {"t": 47, "q": "What is Allie’s big news?", "zh": "艾莉的大消息是什麼？", "o": ["She has a new pet.", "She is going to kindergarten.", "She is moving away."], "c": 1},
+    {"t": 318, "q": "What will George do?", "zh": "喬治會做什麼動作？", "o": ["Sit quietly in his seat", "Swing and jump around like a monkey", "Sing a song"], "c": 1},
+    {"t": 482, "q": "What will George do with the castle idea?", "zh": "喬治會怎麼完成城堡作業？", "o": ["Draw a small castle", "Build a real castle", "Take a nap"], "c": 1},
+    {"t": 604, "q": "What will Mrs. Gold say about the castle?", "zh": "Mrs. Gold 看到城堡會說什麼？", "o": ["“You’re in big trouble!”", "“This is wonderful!”", "“Go back to your seats.”"], "c": 1},
+    {"t": 642, "q": "How will George feel at the end?", "zh": "最後喬治會有什麼感覺？", "o": ["Sad to leave school", "Happy to be a regular monkey again", "Angry at Allie"], "c": 1}
+  ],
+  "show": [
+    {"t": "🎬 場景 1：天大的好消息！", "s": 39, "e": 78, "l": [["a", "Allie", "George, <b>guess what?</b> I’m going to <b>kindergarten</b>!", "喬治，你猜怎麼著？我要上幼稚園了！"], ["g", "George", "Ooh! What is kindergarten?", "哇！幼稚園是什麼？"], ["a", "Allie", "It’s where you <b>learn to write your name</b>… and eight plus two!", "就是學寫自己名字的地方……還有八加二！"], ["g", "George", "<b>Can I come</b> too?", "我也可以去嗎？"]]},
+    {"t": "🎬 場景 2：圍圈時間出包了", "s": 311, "e": 351, "l": [["m", "Mrs. Gold", "George, what kind of <b>movements</b> do you like to make?", "喬治，你喜歡做什麼樣的動作？"], ["g", "George", "<b>Watch this!</b> I can swing like a monkey!", "看我的！我可以像猴子一樣盪來盪去！"], ["a", "Allie", "<b>Careful</b>, George!", "小心，喬治！"], ["m", "Mrs. Gold", "<b>It’s all right.</b> I know it was an accident.", "沒關係，我知道那是個意外。"]]},
+    {"t": "🎬 場景 3：蓋一座真的城堡", "s": 484, "e": 520, "l": [["g", "George", "I <b>have an idea</b>! Let’s <b>build</b> a real castle!", "我有個點子！我們來蓋一座真的城堡！"], ["a", "Allie", "Great! We can use the <b>blocks</b> for walls!", "太好了！我們可以用積木當牆壁！"], ["k", "Kids", "And a <b>curtain</b> for the roof!", "再用窗簾當屋頂！"], ["m", "Mrs. Gold", "Oh my! <b>This is wonderful!</b>", "天啊！這真是太棒了！"]]}
+  ],
+  "ws": {"grid": ["ABYEXCITINGTT", "DCCFASIDKUPOP", "GICAJKNAINAGF", "WMSISMEHNBREA", "OAHCDTLTDEETV", "NGMFOELNELXHO", "DIIWMVNERIAER", "ENUTLRETGECRI", "RAEINMDRAVTST", "FTCRULEARALDE", "UIFGUESTTBYWR", "LOTTOKDTELIPI", "LNMGBOKBNEDBM"], "place": [["KINDERGARTEN", 1, 8, 12, 8], ["UNBELIEVABLE", 1, 9, 12, 9], ["IMAGINATION", 2, 1, 12, 1], ["WONDERFUL", 3, 0, 11, 0], ["DISCOVER", 1, 0, 8, 7], ["EXCITING", 0, 3, 0, 10], ["FAVORITE", 2, 12, 9, 12], ["ACCIDENT", 0, 0, 7, 7], ["TOGETHER", 0, 11, 7, 11], ["EXACTLY", 4, 10, 10, 10], ["CASTLE", 1, 2, 6, 7], ["GUEST", 10, 3, 10, 7], ["RULE", 9, 3, 9, 6]]},
+  "vdefs": {"kindergarten": "a school for very young children before first grade", "unbelievable": "very surprising; hard to believe", "exactly": "no more and no less; just right", "guest": "a person you invite to your home or to an event", "discover": "to find or learn something for the first time", "exciting": "making you feel happy and full of energy", "favorite": "liked more than all the others", "accident": "something bad that happens when nobody wants it to", "rule": "something that tells you what you must or must not do", "castle": "a big, strong building where kings and queens lived long ago", "wonderful": "very, very good", "imagination": "the ability to make pictures and ideas in your mind", "together": "with each other"}
+};
+</script>
+<script src="lesson-engine.js"></script>
+</body>
+</html>
