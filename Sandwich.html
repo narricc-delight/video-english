@@ -1,0 +1,1082 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Video lesson player</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="An English lesson page for a cartoon video about a magic sandwich. A video area with a scene list, speed buttons, scene repeat and predictive pauses, plus tabs for vocabulary, word search, dictation, a video quiz, role-play dubbing and useful sentences. Built for junior-high classes in Taiwan.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: cream page card, title, two rows of square toolbar buttons, then video (left) + scene panel (right), pill controls under the video */
+:root{
+  --bg:#f7f5f1; --card:#f3e8d3; --panel:#fcf8f1; --line:#e4d3ae; --ink:#3a2418; --ink2:#7a6350;
+  --btn:#efefef; --btnline:#b9b2a6; --btnink:#2a1c14; --pill:#fbf3e3; --on:#3a2418; --onink:#fbf3e3;
+  --hi:#ffd978; --good:#2f8a4f; --bad:#c2412d; --video:#000; --star:#d49400;
+  --display:'Fredoka','Noto Sans TC',system-ui,sans-serif; --body:'Fredoka','Noto Sans TC',system-ui,sans-serif;
+  --fs:20px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171210; --card:#2a2019; --panel:#211913; --line:#4a3a2c; --ink:#f4e6cf; --ink2:#b9a58c;
+  --btn:#3a2f27; --btnline:#5d4e40; --btnink:#f4e6cf; --pill:#33281f; --on:#f4e6cf; --onink:#2a1c14;
+  --hi:#6b5314; --good:#6fcf8f; --bad:#ff8f7a; --star:#f0b429; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171210; --card:#2a2019; --panel:#211913; --line:#4a3a2c; --ink:#f4e6cf; --ink2:#b9a58c;
+  --btn:#3a2f27; --btnline:#5d4e40; --btnink:#f4e6cf; --pill:#33281f; --on:#f4e6cf; --onink:#2a1c14;
+  --hi:#6b5314; --good:#6fcf8f; --bad:#ff8f7a; --star:#f0b429; color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);margin:0;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px 28px;max-width:1500px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0 20px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.6vw,50px);line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.grade{font:600 15px var(--body);background:var(--on);color:var(--onink);border-radius:999px;padding:4px 12px}
+.tools{display:flex;flex-wrap:wrap;gap:6px 7px;margin-bottom:6px}
+.tools button,.tools a{font:500 18px var(--body);color:var(--btnink);background:var(--btn);border:1px solid var(--btnline);border-radius:3px;padding:6px 13px;cursor:pointer;text-decoration:none;display:inline-block}
+.tools button:hover,.tools a:hover{filter:brightness(.96)}
+.tools button[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;margin-top:14px;align-items:start}
+.left{min-width:0}
+.stage{position:relative;background:var(--video);border-radius:18px;aspect-ratio:16/9;overflow:hidden;color:#fff}
+.stage video{width:100%;height:100%;display:block;background:#000}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px}
+.empty p{margin:0;color:#d8cdbd;font-size:17px}
+.empty .big{font:600 clamp(22px,3vw,34px) var(--display);color:#fff}
+.empty .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.btn-solid{font:600 17px var(--body);background:#ffd978;color:#2a1c14;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-solid.ghost{background:transparent;color:#fff;border:2px solid #d8cdbd}
+.cap{position:absolute;left:4%;right:4%;bottom:5%;text-align:center;font-weight:600;font-size:calc(var(--fs) + 2px);text-shadow:0 2px 6px #000;pointer-events:none}
+.cap span{background:rgba(0,0,0,.55);padding:3px 12px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.predict{position:absolute;inset:0;background:rgba(20,12,8,.84);display:grid;place-content:center;padding:14px;overflow:auto}
+.pq{max-width:660px;color:#fbf3e3;display:grid;gap:10px;justify-items:stretch}
+.pq b{font:600 clamp(18px,2.4vw,26px) var(--display)}
+.pq small{color:#d8cdbd;font-size:16px}
+.pq .po{display:grid;gap:8px;margin-top:4px}
+.pq .po button{font:500 clamp(16px,2vw,20px) var(--body);text-align:left;background:#fbf3e3;color:#2a1c14;border:3px solid transparent;border-radius:14px;padding:10px 14px;cursor:pointer}
+.pq .po button.good{border-color:#6fcf8f;background:#dff5e6}
+.pq .po button.bad{border-color:#ff8f7a;background:#ffe3dc}
+.pq .pf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:40px}
+.pq .pf button{font:600 16px var(--body);background:#ffd978;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;color:#2a1c14}
+.bar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bar input[type=range]{flex:1;min-width:0;accent-color:var(--on)}
+.bar time{font:500 15px var(--body);color:var(--ink2);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pill{font:600 22px var(--body);color:var(--ink);background:var(--pill);border:2px solid var(--line);border-radius:999px;padding:8px 22px;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;color:var(--ink2);font-size:15px;align-items:center}
+.src button,.src a{font:500 15px var(--body);background:transparent;color:var(--ink);border:1px dashed var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;text-decoration:none}
+.side{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:10px;max-height:min(60vw,1000px);min-height:300px;display:flex;flex-direction:column;min-width:0}
+.side h2{font:600 15px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:6px 8px 8px;display:flex;justify-content:space-between}
+.lines{overflow:auto;display:flex;flex-direction:column;gap:4px}
+.line{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:9px 11px;border-radius:12px;font-size:var(--fs);line-height:1.35}
+.line:hover{background:var(--card)}
+.line.on{background:var(--hi)}
+.line small{display:block;color:var(--ink2);font-size:.72em;margin-top:2px}
+.line.on small{color:var(--ink)}
+.line .t{font-variant-numeric:tabular-nums;font-size:.62em;color:var(--ink2);margin-right:8px}
+.line.on .t{color:var(--ink)}
+.act{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px;font-size:var(--fs);min-height:420px}
+.act h2{font:600 28px var(--display);margin:0 0 6px}
+.act .hint{color:var(--ink2);font-size:.8em;margin:0 0 16px}
+.mini{font:600 15px var(--body);background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.mini:hover{background:var(--card)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.vc{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.vh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vh b{font:600 1.45em var(--display)}
+.vh i{color:var(--ink2);font-size:.8em}
+.vz{font-weight:700}
+.vdef{color:var(--ink2);font-size:.78em}
+.ve{margin:2px 0 4px;font-size:.88em}
+.ve small{display:block;color:var(--ink2);font-size:.9em}
+.vb{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.ws{display:grid;gap:3px;grid-template-columns:repeat(13,minmax(0,1fr));max-width:600px;user-select:none}
+.ws button{all:unset;box-sizing:border-box;aspect-ratio:1;display:grid;place-content:center;background:var(--card);border-radius:7px;font:600 clamp(12px,2vw,21px) var(--display);cursor:pointer}
+.ws button.pick{background:var(--hi)}
+.ws button.found{background:var(--good);color:#fff}
+.wl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wl span{padding:4px 12px;border-radius:999px;background:var(--card);font-size:.85em}
+.wl span.done{text-decoration:line-through;opacity:.55}
+.wsrow{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:24px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.row .go{font:600 17px var(--body);background:var(--on);color:var(--onink);border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.row .go.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.row .go[aria-pressed="true"]{background:var(--on);color:var(--onink)}
+textarea,input[type=text]{font:500 var(--fs) var(--body);width:100%;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.blank{display:inline-block;min-width:5.5em;border-bottom:2px solid var(--ink);margin:0 4px}
+.sent{font-size:1.25em;margin:6px 0 12px}
+.lv{color:var(--star);letter-spacing:.1em}
+.fb{margin-top:10px;font-weight:600}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.q{margin:0 0 20px}
+.q p{margin:0 0 8px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.q label{display:block;padding:8px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;background:var(--card)}
+.q label.good{background:color-mix(in srgb,var(--good) 30%,transparent)}
+.q label.bad{background:color-mix(in srgb,var(--bad) 30%,transparent)}
+.scn{background:var(--card);border-radius:18px;padding:16px;margin-bottom:16px}
+.scn h3{margin:0 0 10px;font:600 1.1em var(--display)}
+.dl{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;margin-bottom:4px}
+.dl.now{background:var(--hi)}
+.dl .who{font:600 .62em var(--body);color:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap;margin-top:.4em}
+.dl .tx{flex:1;min-width:0}
+.dl .tx small{display:block;color:var(--ink2);font-size:.75em}
+.dl.now .tx small{color:var(--ink)}
+.dl .tx b{color:var(--star);font-weight:700}
+.dl.now .tx b{color:var(--ink);text-decoration:underline}
+.psg{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:18px;max-width:820px}
+.psg h3{margin:0 0 8px;font:600 1.15em var(--display)}
+.psg p{margin:0 0 10px;line-height:1.55;font-size:.95em}
+.pn{display:inline-grid;place-content:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--on);color:var(--onink);font-size:.7em;margin-right:8px;vertical-align:.15em}
+.tag{font:600 .65em var(--body);background:var(--hi);color:var(--ink);border-radius:999px;padding:2px 10px}
+.ex{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:10px;max-width:820px}
+.ex p{margin:6px 0 0;font-size:.88em}
+.ex .kl{color:var(--ink2);font-style:italic}
+.sheet h3{font:600 1.05em var(--display);margin:16px 0 6px}
+.sheet ol{padding-left:1.4em;display:grid;gap:12px}
+.sheet .nm{display:flex;gap:30px;flex-wrap:wrap;color:var(--ink2);margin-bottom:12px}
+.sheet .nm span{border-bottom:1px solid var(--ink2);min-width:140px;display:inline-block}
+.grp h3{font:600 1.05em var(--display);margin:18px 0 8px}
+.grp h3:first-of-type{margin-top:0}
+.us{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:8px;flex-wrap:wrap}
+.us .tx{flex:1;min-width:220px}
+.us b{display:block}
+.us span{color:var(--ink2);font-size:.82em;display:block}
+.us em{font-style:normal;color:var(--ink2);font-size:.75em}
+dialog{border:2px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);padding:22px;width:min(560px,92vw);font-family:var(--body)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 10px;font:600 24px var(--display)}
+.picked{font:700 clamp(40px,10vw,84px) var(--display);text-align:center;padding:20px 0;min-height:1.4em;overflow-wrap:anywhere}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}.side{max-height:420px}.wsrow{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.page{padding:14px 12px}.tools button,.tools a{font-size:16px;padding:6px 10px}.pill{font-size:18px;padding:6px 14px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="page" id="page">
+  <div class="head"><h1 id="title"></h1><span class="grade" id="grade"></span></div>
+
+  <div class="tools" role="toolbar" aria-label="教室工具">
+    <button id="bFs">⛶ 全螢幕</button>
+    <button id="bPick">🎲 抽人</button>
+    <button id="bSheet">🖨️ 學習單</button>
+    <button id="bMinus" aria-label="字體縮小">A−</button>
+    <button id="bPlus" aria-label="字體放大">A+</button>
+  </div>
+  <div class="tools" id="tabs" role="tablist" aria-label="學習活動">
+    <button data-tab="vocab">重點單字</button>
+    <button data-tab="ws">Word Search</button>
+    <button data-tab="video" aria-pressed="true">🎬 影片</button>
+    <button data-tab="dict">聽寫</button>
+    <button data-tab="quiz">理解測驗</button>
+    <button data-tab="dub">🎭 配音秀</button>
+    <button data-tab="useful">實用句</button>
+  </div>
+
+  <div class="main" id="viewVideo">
+    <div class="left">
+      <div class="stage" id="stage">
+        <video id="vid" playsinline hidden></video>
+        <div class="empty" id="empty">
+          <div class="big">選擇影片開始上課</div>
+          <p>載入電腦裡的影片檔，或先用無影像模式試玩全部功能</p>
+          <div class="acts">
+            <button class="btn-solid" id="bFile2">📁 載入影片檔</button>
+            <button class="btn-solid ghost" id="bDemo">▶ 無影像試玩</button>
+          </div>
+        </div>
+        <div class="cap" id="cap" hidden><span id="capT"></span></div>
+        <div class="predict" id="pred" hidden></div>
+      </div>
+      <div class="bar">
+        <button class="pill" id="bPlay" style="font-size:18px;padding:6px 16px" aria-label="播放或暫停">▶</button>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="進度">
+        <time id="tm">0:00 / 0:00</time>
+      </div>
+      <div class="pills" id="pills">
+        <button class="pill" data-rate="0.5" aria-pressed="false">0.5×</button>
+        <button class="pill" data-rate="0.75" aria-pressed="false">0.75×</button>
+        <button class="pill" data-rate="1" aria-pressed="true">1×</button>
+        <button class="pill" id="bLoop" aria-pressed="false">🔁 重複</button>
+        <button class="pill" id="bBack">⏪ 5 秒</button>
+        <button class="pill" id="bPredict" aria-pressed="true">🔮 預測暫停</button>
+      </div>
+      <div class="src">
+        <button id="bFile">📁 載入影片檔</button>
+        <a id="yt" href="https://www.youtube.com/watch?v=p8sFGbUKYMc" target="_blank" rel="noopener">▶ 在 YouTube 開啟原片</a>
+        <span id="srcNote">頁面不能直接嵌入 YouTube，請載入影片檔，或用無影像模式（合成語音）。</span>
+        <input type="file" id="file" accept="video/*" hidden>
+      </div>
+    </div>
+    <aside class="side" aria-label="場景">
+      <h2><span>場景</span><label style="text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="zhOn" checked> 中文</label></h2>
+      <div class="lines" id="lines"></div>
+    </aside>
+  </div>
+  <div id="viewAct" class="act" hidden></div>
+</div>
+
+<dialog id="dPick">
+  <h3>抽人</h3>
+  <div class="picked" id="picked">？</div>
+  <label for="names" style="font-size:14px;color:var(--ink2)">名單（一行一位）</label>
+  <textarea id="names" style="height:130px;font-size:16px"></textarea>
+  <div class="row"><button class="go" id="bDraw">抽！</button><button class="go alt" id="bNoRepeat" aria-pressed="false">不重複：關</button><button class="go alt" id="cPick">關閉</button></div>
+</dialog>
+
+<script>
+window.LESSON = {
+ "id": "jakes-sandwich",
+ "title": "Adventure Time: Jake's Sandwich",
+ "grade": "",
+ "vid": "UPsdJDfeomc",
+ "lang": "en-US",
+ "roles": {
+  "j": {
+   "emoji": "🐶",
+   "color": "#8a5a00"
+  },
+  "f": {
+   "emoji": "👦",
+   "color": "#2a6f97"
+  },
+  "m": {
+   "emoji": "🧙",
+   "color": "#6a3d9a"
+  }
+ },
+ "pitch": {
+  "Jake": 1.0,
+  "Finn": 1.25,
+  "Magic Man": 0.7
+ },
+ "scenes": [
+  [
+   0,
+   23,
+   "Jake gets ready to make the greatest sandwich ever.",
+   "傑克準備好要做史上最棒的三明治。"
+  ],
+  [
+   23,
+   83,
+   "He adds one tasty ingredient after another.",
+   "他一樣接一樣加入美味的食材。"
+  ],
+  [
+   83,
+   112,
+   "The sandwich is done, and everyone wants a bite.",
+   "三明治完成了，大家都想吃一口。"
+  ],
+  [
+   112,
+   130,
+   "Magic Man takes the sandwich away.",
+   "魔法師把三明治拿走了。"
+  ],
+  [
+   130,
+   161,
+   "Magic Man gives Jake a riddle to solve.",
+   "魔法師出了一個謎語要傑克解開。"
+  ],
+  [
+   161,
+   180,
+   "Magic Man moves in super slow motion with the sandwich.",
+   "魔法師帶著三明治，用超慢動作移動。"
+  ],
+  [
+   180,
+   225,
+   "Finn and Jake try to grab it, and time feels strange.",
+   "芬恩和傑克想搶回來，時間變得好奇怪。"
+  ],
+  [
+   225,
+   252,
+   "They find out that five hours have passed.",
+   "他們發現已經過了五個小時。"
+  ],
+  [
+   252,
+   292,
+   "A friend says there is a plan, and everyone gets ready.",
+   "有人說他有辦法，大家準備行動。"
+  ],
+  [
+   292,
+   317,
+   "The plan starts, and the episode comes to an end.",
+   "計畫開始執行，影片接近尾聲。"
+  ]
+ ],
+ "vocab": [
+  [
+   "sandwich",
+   "n.",
+   "三明治",
+   "I made a cheese sandwich for lunch.",
+   "我午餐做了一個起司三明治。",
+   16
+  ],
+  [
+   "slice",
+   "v.",
+   "切片；切成薄片",
+   "Please slice the tomato for me.",
+   "請幫我把番茄切片。",
+   62
+  ],
+  [
+   "glowing",
+   "adj.",
+   "發光的",
+   "The night light is glowing softly.",
+   "小夜燈散發著柔和的光。",
+   83
+  ],
+  [
+   "germs",
+   "n.",
+   "細菌",
+   "Wash your hands to get rid of germs.",
+   "要洗手才能去除細菌。",
+   122
+  ],
+  [
+   "riddle",
+   "n.",
+   "謎語",
+   "Can you solve this riddle?",
+   "你能解開這個謎語嗎？",
+   130
+  ],
+  [
+   "solve",
+   "v.",
+   "解決；解開",
+   "We can solve the problem together.",
+   "我們可以一起解決這個問題。",
+   133
+  ],
+  [
+   "freeze",
+   "v.",
+   "結凍；凍結",
+   "Water freezes at zero degrees.",
+   "水在零度時會結冰。",
+   170
+  ],
+  [
+   "grab",
+   "v.",
+   "抓住；搶",
+   "Grab your bag and let’s go.",
+   "抓起你的包包，我們走吧。",
+   185
+  ],
+  [
+   "bite",
+   "n.",
+   "咬；一口",
+   "Can I have a bite of your apple?",
+   "我可以咬一口你的蘋果嗎？",
+   190
+  ],
+  [
+   "plan",
+   "n.",
+   "計畫；辦法",
+   "Our plan is simple.",
+   "我們的計畫很簡單。",
+   252
+  ]
+ ],
+ "phrases": [
+  [
+   130,
+   134,
+   1,
+   "Give it ___!",
+   "back",
+   "還給我！"
+  ],
+  [
+   83,
+   87,
+   1,
+   "Is it ___?",
+   "glowing",
+   "它在發光嗎？"
+  ],
+  [
+   133,
+   139,
+   2,
+   "You’ll have to solve my little ___.",
+   "riddle",
+   "你得先解開我的小謎語。"
+  ],
+  [
+   170,
+   180,
+   2,
+   "He’s not ___. He’s in slow motion.",
+   "frozen",
+   "他沒有被凍住，他是在超慢動作。"
+  ],
+  [
+   225,
+   232,
+   1,
+   "How long were we in ___?",
+   "there",
+   "我們在裡面待了多久？"
+  ],
+  [
+   228,
+   234,
+   1,
+   "Five ___!",
+   "hours",
+   "五個小時！"
+  ],
+  [
+   252,
+   257,
+   2,
+   "I have the ___.",
+   "solution",
+   "我有解決辦法了。"
+  ],
+  [
+   257,
+   262,
+   2,
+   "This plan will ___.",
+   "work",
+   "這個計畫會成功。"
+  ],
+  [
+   262,
+   268,
+   3,
+   "But we have to ___.",
+   "hurry",
+   "可是我們得快一點。"
+  ],
+  [
+   282,
+   292,
+   3,
+   "You will have your sandwich back ___ my board hits the ground.",
+   "before",
+   "在我的滑板落地之前，你就會拿回三明治。"
+  ]
+ ],
+ "quiz": [["What is Jake doing at the beginning?", ["Riding a skateboard", "Solving a riddle", "Making a sandwich", "Playing music"], 2, 16], ["Which food does Jake add to the sandwich?", ["Chocolate", "Bacon", "Rice", "Pizza"], 1, 74], ["What is special about the finished sandwich?", ["It is frozen.", "It is very small.", "It is on fire.", "It is glowing."], 3, 83], ["Who takes the sandwich away?", ["Magic Man", "Prismo", "Finn", "Jake"], 0, 112], ["What must Jake do to get the sandwich back?", ["Sing a song", "Run a race", "Solve a riddle", "Cook another one"], 2, 130], ["What is strange about Magic Man?", ["He turns invisible.", "He moves in super slow motion.", "He grows very tall.", "He flies away."], 1, 170], ["How long were Finn and Jake in the slow zone?", ["Five minutes", "Five days", "Five seconds", "Five hours"], 3, 225], ["What does the plan use?", ["A bicycle", "A skateboard", "A boat", "A kite"], 1, 275]],
+ "preds": [
+  {
+   "t": 128,
+   "q": "What will Magic Man ask Jake to do before he gives the sandwich back?",
+   "zh": "魔法師會要求傑克先做什麼才肯還三明治？",
+   "o": [
+    "Solve a riddle",
+    "Run a race",
+    "Make another sandwich"
+   ],
+   "c": 0
+  },
+  {
+   "t": 158,
+   "q": "Magic Man wants to enjoy the moment. What will he do?",
+   "zh": "魔法師想好好享受這一刻，他接下來會怎麼做？",
+   "o": [
+    "Eat it very fast",
+    "Move in super slow motion",
+    "Throw it away"
+   ],
+   "c": 1
+  },
+  {
+   "t": 222,
+   "q": "How long do you think Finn and Jake were inside?",
+   "zh": "你覺得芬恩和傑克在裡面待了多久？",
+   "o": [
+    "Five minutes",
+    "Five hours",
+    "Five days"
+   ],
+   "c": 1
+  }
+ ],
+ "show": [
+  {
+   "t": "🎬 改編短劇 1：謎語",
+   "s": 130,
+   "e": 161,
+   "l": [
+    [
+     "j",
+     "Jake",
+     "Hey! Give my sandwich <b>back</b>!",
+     "嘿！把我的三明治還給我！"
+    ],
+    [
+     "m",
+     "Magic Man",
+     "First, you must <b>solve</b> my riddle.",
+     "首先，你得解開我的謎語。"
+    ],
+    [
+     "f",
+     "Finn",
+     "A riddle? That sounds <b>hard</b>.",
+     "謎語？聽起來好難。"
+    ],
+    [
+     "j",
+     "Jake",
+     "Don’t worry. I have a <b>plan</b>.",
+     "別擔心，我有辦法。"
+    ]
+   ]
+  },
+  {
+   "t": "🎬 改編短劇 2：超慢動作",
+   "s": 161,
+   "e": 252,
+   "l": [
+    [
+     "f",
+     "Finn",
+     "Look! He is moving in <b>slow motion</b>.",
+     "你看！他用超慢動作在移動。"
+    ],
+    [
+     "j",
+     "Jake",
+     "Quick, let’s <b>grab</b> the sandwich!",
+     "快，我們去搶三明治！"
+    ],
+    [
+     "f",
+     "Finn",
+     "Wait. How long were we in <b>there</b>?",
+     "等一下，我們在裡面待了多久？"
+    ],
+    [
+     "j",
+     "Jake",
+     "Five <b>hours</b>? That is a long time!",
+     "五個小時？那真的好久！"
+    ]
+   ]
+  }
+ ],
+ "useful": [
+  [
+   "😊 進度與心情",
+   [
+    [
+     51,
+     56,
+     "Now we’re getting somewhere.",
+     "現在有進展了。",
+     "getting somewhere：有進展"
+    ],
+    [
+     67,
+     70,
+     "Almost done.",
+     "快好了。",
+     "almost + 形容詞：差不多、快要"
+    ]
+   ]
+  ],
+  [
+   "🙋 請求與回應",
+   [
+    [
+     130,
+     134,
+     "Give it back!",
+     "還給我！",
+     "give + 物 + back：歸還"
+    ],
+    [
+     91,
+     95,
+     "I’ll take some.",
+     "我要一些。",
+     "I’ll + 動詞：現在決定要做"
+    ],
+    [
+     83,
+     88,
+     "It’s cool, man.",
+     "沒關係啦，老兄。",
+     "口語：表示不介意"
+    ]
+   ]
+  ],
+  [
+   "🤔 討論與計畫",
+   [
+    [
+     225,
+     232,
+     "How long were we in there?",
+     "我們在裡面待了多久？",
+     "How long…? 問時間有多久"
+    ],
+    [
+     235,
+     240,
+     "I agree.",
+     "我同意。",
+     "表示同意對方"
+    ],
+    [
+     240,
+     246,
+     "You’re not helping.",
+     "你根本沒幫上忙。",
+     "not helping：沒有幫助"
+    ],
+    [
+     252,
+     257,
+     "I have the solution.",
+     "我有解決辦法了。",
+     "have the solution：找到辦法"
+    ],
+    [
+     275,
+     282,
+     "Are you sure?",
+     "你確定嗎？",
+     "確認對方的想法"
+    ]
+   ]
+  ]
+ ],
+ "ws": {
+  "grid": [
+   "NGLOWINGBFVCY",
+   "RSZKKWLTPRSZO",
+   "CCIPWVSPSECBX",
+   "SOLVEWALLEJUS",
+   "VOJWMVNAIZLAO",
+   "LFTDGPDNCEBGY",
+   "JREXRHWMEMPCF",
+   "OIMRAIIENGRIW",
+   "NDLVBMCHEECFE",
+   "HDVHAPHSFRIJA",
+   "ELNRLTSKEMWQT",
+   "UEVXBOYVZSRMM",
+   "MMBITEDPUMBGC"
+  ],
+  "place": [
+   [
+    "SANDWICH",
+    2,
+    6,
+    9,
+    6
+   ],
+   [
+    "GLOWING",
+    0,
+    1,
+    0,
+    7
+   ],
+   [
+    "RIDDLE",
+    6,
+    1,
+    11,
+    1
+   ],
+   [
+    "FREEZE",
+    0,
+    9,
+    5,
+    9
+   ],
+   [
+    "SOLVE",
+    3,
+    0,
+    3,
+    4
+   ],
+   [
+    "SLICE",
+    2,
+    8,
+    6,
+    8
+   ],
+   [
+    "GERMS",
+    7,
+    9,
+    11,
+    9
+   ],
+   [
+    "GRAB",
+    5,
+    4,
+    8,
+    4
+   ],
+   [
+    "BITE",
+    12,
+    2,
+    12,
+    5
+   ],
+   [
+    "PLAN",
+    2,
+    7,
+    5,
+    7
+   ]
+  ]
+ },
+ "vdefs": {
+  "sandwich": "two pieces of bread with food between them",
+  "slice": "to cut food into thin, flat pieces",
+  "glowing": "giving off a soft light",
+  "germs": "very small living things that can make you sick",
+  "riddle": "a tricky question with a clever answer",
+  "solve": "to find the answer to a problem",
+  "freeze": "to turn into ice; to stop moving",
+  "grab": "to take something quickly",
+  "bite": "a piece of food cut off with your teeth",
+  "plan": "an idea about what you will do"
+ }
+};
+</script>
+
+<script>
+(function(){
+var L=window.LESSON,$=function(s){return document.querySelector(s)};
+var scenes=L.scenes.map(function(a){return{s:a[0],e:a[1],t:a[2],zh:a[3]}});
+var preds=L.preds,fired=preds.map(function(){return 0});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function bOnly(s){return esc(s).replace(/&lt;(\/?)b&gt;/g,"<$1b>")}
+function plain(s){return s.replace(/<[^>]+>/g,"")}
+function fmt(t){t=Math.max(0,t);var m=Math.floor(t/60),s=Math.floor(t%60);return m+":"+(s<10?"0":"")+s}
+$("#title").textContent=L.title;$("#grade").textContent=L.grade;$("#grade").hidden=!L.grade;document.title=L.title;
+$("#yt").href="https://www.youtube.com/watch?v="+L.vid;
+
+/* ---------- player: real video file, or a silent virtual clock with synthetic speech ---------- */
+var vid=$("#vid"),useVid=false,vt=0,vPlay=false,rate=1,loop=false,predict=true,stopAt=null,cur=-1;
+function dur(){return useVid&&isFinite(vid.duration)?vid.duration:scenes[scenes.length-1].e}
+function now(){return useVid?vid.currentTime:vt}
+function playing(){return useVid?!vid.paused:vPlay}
+function seekTo(t){
+  t=Math.max(0,Math.min(t,dur()));stopAt=null;
+  if(useVid)vid.currentTime=t;else vt=t;
+  preds.forEach(function(p,k){fired[k]=t>p.t?1:0});
+  hidePred();render();
+}
+function play(){hidePred();if(useVid){vid.play().catch(function(){})}else{vPlay=true}ui()}
+function pause(){if(useVid)vid.pause();else vPlay=false;ui()}
+function setRate(r){rate=r;if(useVid)vid.playbackRate=r;document.querySelectorAll("#pills [data-rate]").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.rate===r))})}
+function speak(t,pitch,done){
+  var fin=false;function end(){if(!fin){fin=true;if(done)done()}}
+  try{
+    speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(plain(t));u.lang=L.lang;u.rate=rate;u.pitch=pitch||1;
+    u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+  }catch(e){}
+  if(done)setTimeout(end,1500+plain(t).length*75/rate);
+}
+function playSeg(s,e,tts){hideEmpty();seekTo(s);stopAt=e;play();if(!useVid&&tts)speak(tts)}
+function hideEmpty(){$("#empty").hidden=true}
+function idxAt(t){for(var i=0;i<scenes.length;i++){if(t>=scenes[i].s&&t<scenes[i].e)return i}return -1}
+var last=performance.now();
+setInterval(function(){
+  var n=performance.now(),dt=(n-last)/1000;last=n;
+  if(!useVid&&vPlay){vt+=dt*rate;if(vt>=dur()){vt=dur();vPlay=false}}
+  var t=now(),i=idxAt(t);
+  if(stopAt!==null&&t>=stopAt){stopAt=null;pause()}
+  else if(playing()&&!$("#viewVideo").hidden){
+    if(loop&&i>=0&&t>=scenes[i].e-.12){seekTo(scenes[i].s);play()}
+    else if(predict){for(var k=0;k<preds.length;k++){if(!fired[k]&&t>=preds[k].t&&t<preds[k].t+4){fired[k]=1;pause();showPred(k);break}}}
+  }
+  render();
+},80);
+
+/* ---------- predictive pause ---------- */
+function hidePred(){$("#pred").hidden=true}
+function showPred(k){
+  var p=preds[k],box=$("#pred");
+  box.innerHTML='<div class="pq"><b>🔮 '+esc(p.q)+'</b><small>'+esc(p.zh)+'</small><div class="po"></div><div class="pf"></div></div>';
+  var po=box.querySelector(".po"),pf=box.querySelector(".pf"),done=false;
+  p.o.forEach(function(o,oi){
+    var b=document.createElement("button");b.textContent=o;
+    b.onclick=function(){
+      if(done)return;done=true;
+      po.querySelectorAll("button").forEach(function(x,xi){if(xi===p.c)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+      pf.innerHTML='<span>'+(oi===p.c?"🎉 猜對了！":"再看看影片怎麼演")+'</span><button>繼續 ▶</button>';
+      pf.querySelector("button").onclick=function(){play()};
+    };
+    po.appendChild(b);
+  });
+  box.hidden=false;
+}
+
+/* ---------- render ---------- */
+function ui(){$("#bPlay").textContent=playing()?"⏸":"▶"}
+function render(){
+  var t=now(),i=idxAt(t);
+  $("#tm").textContent=fmt(t)+" / "+fmt(dur());
+  if(document.activeElement!==$("#seek"))$("#seek").value=Math.round(t/dur()*1000);
+  if(i!==cur){
+    cur=i;
+    document.querySelectorAll(".line").forEach(function(el,k){el.classList.toggle("on",k===i)});
+    var el=document.querySelector(".line.on");if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"});
+  }
+  var cap=$("#cap");
+  if(i>=0&&$("#empty").hidden){cap.hidden=false;$("#capT").textContent=scenes[i].t}else cap.hidden=true;
+  ui();
+}
+function buildLines(){
+  var box=$("#lines");box.innerHTML="";
+  scenes.forEach(function(l){
+    var b=document.createElement("button");b.className="line";b.type="button";
+    b.innerHTML='<span class="t">'+fmt(l.s)+'</span>'+esc(l.t)+'<small class="zh">'+esc(l.zh)+'</small>';
+    b.onclick=function(){hideEmpty();seekTo(l.s+.01);play()};
+    box.appendChild(b);
+  });
+  cur=-2;zhToggle();
+}
+function zhToggle(){document.querySelectorAll(".line .zh").forEach(function(e){e.hidden=!$("#zhOn").checked})}
+$("#zhOn").onchange=zhToggle;
+
+/* ---------- controls ---------- */
+$("#bPlay").onclick=function(){hideEmpty();playing()?pause():play()};
+$("#seek").oninput=function(){seekTo(this.value/1000*dur())};
+$("#pills").addEventListener("click",function(e){var b=e.target.closest("[data-rate]");if(b)setRate(+b.dataset.rate)});
+$("#bLoop").onclick=function(){loop=!loop;this.setAttribute("aria-pressed",loop)};
+$("#bPredict").onclick=function(){predict=!predict;this.setAttribute("aria-pressed",predict);if(!predict)hidePred()};
+$("#bBack").onclick=function(){seekTo(now()-5)};
+$("#bDemo").onclick=function(){hideEmpty();seekTo(0);play()};
+$("#bSheet").onclick=function(){setTab("sheet")};
+function pickFile(){$("#file").click()}
+$("#bFile").onclick=pickFile;$("#bFile2").onclick=pickFile;
+$("#file").onchange=function(){
+  var f=this.files[0];if(!f)return;
+  vid.src=URL.createObjectURL(f);vid.hidden=false;useVid=true;vPlay=false;hideEmpty();
+  vid.onloadedmetadata=function(){vid.playbackRate=rate;render()};
+  vid.onplay=ui;vid.onpause=ui;
+  $("#srcNote").textContent="影片：" +f.name;
+};
+$("#bFs").onclick=function(){try{if(document.fullscreenElement)document.exitFullscreen();else $("#page").requestFullscreen().catch(function(){})}catch(e){}};
+function setFs(d){var v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs"))||20;v=Math.max(14,Math.min(40,v+d));document.documentElement.style.setProperty("--fs",v+"px")}
+$("#bPlus").onclick=function(){setFs(2)};$("#bMinus").onclick=function(){setFs(-2)};
+document.addEventListener("keydown",function(e){
+  if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable||$("#viewVideo").hidden)return;
+  if(e.code==="Space"){e.preventDefault();hideEmpty();playing()?pause():play()}
+  if(e.key==="ArrowLeft")seekTo(now()-5);
+});
+
+/* ---------- picker ---------- */
+var pool=null,noRep=false;
+try{$("#names").value=localStorage.getItem("names")||""}catch(e){}
+if(!$("#names").value)$("#names").value=["小明","小華","小美","阿傑","小安","小宇"].join("\n");
+$("#bPick").onclick=function(){$("#dPick").showModal()};
+$("#cPick").onclick=function(){$("#dPick").close()};
+$("#bNoRepeat").onclick=function(){noRep=!noRep;pool=null;this.setAttribute("aria-pressed",noRep);this.textContent="不重複："+(noRep?"開":"關")};
+$("#names").oninput=function(){pool=null;try{localStorage.setItem("names",this.value)}catch(e){}};
+$("#bDraw").onclick=function(){
+  var all=$("#names").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);
+  if(!all.length){$("#picked").textContent="請先輸入名單";return}
+  if(noRep){if(!pool||!pool.length)pool=all.slice()}else pool=all.slice();
+  var out=$("#picked"),n=0,id=setInterval(function(){
+    out.textContent=all[Math.floor(Math.random()*all.length)];
+    if(++n>12){clearInterval(id);var k=Math.floor(Math.random()*pool.length);out.textContent=pool[k];if(noRep)pool.splice(k,1)}
+  },70);
+};
+
+/* ---------- tabs ---------- */
+var act=$("#viewAct"),dubToken=0;
+function setTab(k){
+  dubToken++;try{speechSynthesis.cancel()}catch(e){}
+  document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.tab===k))});
+  var isV=k==="video";$("#viewVideo").hidden=!isV;act.hidden=isV;
+  if(!isV){pause();hidePred();act.innerHTML="";ACT[k]()}
+}
+function goVideo(s,e,tts){setTab("video");playSeg(s,e,tts)}
+$("#tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+function mini(txt,fn){var b=document.createElement("button");b.className="mini";b.type="button";b.textContent=txt;b.onclick=fn;return b}
+
+var ACT={};
+var VZ={};L.vocab.forEach(function(v){VZ[v[0]]=v[2]});
+
+ACT.vocab=function(){
+  act.innerHTML='<h2>重點單字</h2><p class="hint">聽發音、看英文解釋，也可以回到影片裡聽這個字。</p><div class="cards" id="cd"></div>';
+  L.vocab.forEach(function(v){
+    var d=document.createElement("div");d.className="vc";
+    d.innerHTML='<div class="vh"><b>'+esc(v[0])+'</b><i>'+esc(v[1])+'</i></div><div class="vz">'+esc(v[2])+'</div>'+
+      (L.vdefs[v[0]]?'<div class="vdef">'+esc(L.vdefs[v[0]])+'</div>':'')+
+      '<p class="ve">'+esc(v[3])+'<small>'+esc(v[4])+'</small></p><div class="vb"></div>';
+    var vb=d.querySelector(".vb");
+    vb.appendChild(mini("🔊 單字",function(){speak(v[0])}));
+    vb.appendChild(mini("🔊 例句",function(){speak(v[3])}));
+    vb.appendChild(mini("▶ 影片 "+fmt(v[5]),function(){goVideo(Math.max(0,v[5]-3),v[5]+6)}));
+    $("#cd").appendChild(d);
+  });
+};
+
+ACT.ws=function(){
+  var G=L.ws.grid,N=G.length,P=L.ws.place.map(function(p){return{w:p[0],r1:p[1],c1:p[2],r2:p[3],c2:p[4],done:false}});
+  act.innerHTML='<h2>Word Search</h2><p class="hint">先點單字的第一個字母，再點最後一個字母。橫、直、斜都可能。</p><div class="wsrow"><div class="ws" id="grid"></div><div><div class="wl" id="wl"></div><div class="row"><button class="go alt" id="reset">重新開始</button></div><p id="wsmsg" style="font-weight:600"></p></div></div>';
+  var cells=[],start=null;
+  function wl(){
+    $("#wl").innerHTML=P.map(function(p){return '<span class="'+(p.done?"done":"")+'">'+p.w.toLowerCase()+(VZ[p.w.toLowerCase()]?'　'+esc(VZ[p.w.toLowerCase()]):'')+'</span>'}).join("");
+    $("#wsmsg").textContent=P.every(function(p){return p.done})?"🎉 全部找到了！":"已找到 "+P.filter(function(p){return p.done}).length+" / "+P.length;
+  }
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){(function(r,c){
+    var b=document.createElement("button");b.textContent=G[r][c];b.setAttribute("aria-label",G[r][c]+"，第"+(r+1)+"列第"+(c+1)+"行");
+    b.onclick=function(){
+      if(!start){start=[r,c];b.classList.add("pick");return}
+      var s=start;start=null;cells.forEach(function(x){x.classList.remove("pick")});
+      var hit=P.find(function(p){return !p.done&&((p.r1===s[0]&&p.c1===s[1]&&p.r2===r&&p.c2===c)||(p.r1===r&&p.c1===c&&p.r2===s[0]&&p.c2===s[1]))});
+      if(hit){
+        hit.done=true;var dr=Math.sign(hit.r2-hit.r1),dc=Math.sign(hit.c2-hit.c1),n=hit.w.length;
+        for(var k=0;k<n;k++)cells[(hit.r1+dr*k)*N+hit.c1+dc*k].classList.add("found");
+        speak(hit.w.toLowerCase());wl();
+      }
+    };
+    cells.push(b);$("#grid").appendChild(b);
+  })(r,c)}
+  $("#grid").style.gridTemplateColumns="repeat("+N+",minmax(0,1fr))";
+  $("#reset").onclick=ACT.ws;wl();
+};
+
+ACT.dict=function(){
+  var lvl=0,list=L.phrases.slice(),idx=0;
+  act.innerHTML='<h2>聽寫</h2><p class="hint">按「播放這句」，把空格裡聽到的字填進去。星星越多越難。</p><div class="row" id="lv"></div><div class="row" id="dn"></div><div class="sent" id="ds"></div><div class="row"><button class="go" id="dp">▶ 播放這句</button><button class="go alt" id="dprev">上一句</button><button class="go alt" id="dnext">下一句</button></div><input type="text" id="di" autocomplete="off" autocapitalize="off" aria-label="輸入聽到的字"><div class="row"><button class="go" id="dc">檢查</button><button class="go alt" id="dshow">看答案</button></div><div class="fb" id="df"></div>';
+  function full(p){return p[3].replace("___",p[4])}
+  function norm(s){return s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,"").replace(/\s+/g," ").trim()}
+  function filt(){list=L.phrases.filter(function(p){return !lvl||p[2]===lvl});idx=0;draw()}
+  function draw(){
+    var p=list[idx];
+    $("#dn").innerHTML='第 '+(idx+1)+' / '+list.length+' 句　<span class="lv">'+"★".repeat(p[2])+'</span>';
+    $("#ds").innerHTML=esc(p[3]).replace("___",'<span class="blank"></span>');
+    $("#di").value="";$("#df").textContent="";$("#df").className="fb";
+  }
+  var lvBox=$("#lv");
+  [["全部",0],["★",1],["★★",2],["★★★",3]].forEach(function(x){
+    var b=document.createElement("button");b.className="go alt";b.type="button";b.textContent=x[0];b.setAttribute("aria-pressed",String(x[1]===lvl));
+    b.onclick=function(){lvl=x[1];lvBox.querySelectorAll("button").forEach(function(y){y.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");filt()};
+    lvBox.appendChild(b);
+  });
+  $("#dp").onclick=function(){var p=list[idx];playSeg(p[0],p[1],full(p))};
+  $("#dprev").onclick=function(){idx=(idx+list.length-1)%list.length;draw()};
+  $("#dnext").onclick=function(){idx=(idx+1)%list.length;draw()};
+  $("#dc").onclick=function(){
+    var p=list[idx],ok=norm($("#di").value)===norm(p[4]),f=$("#df");
+    f.className="fb "+(ok?"ok":"no");
+    f.innerHTML=ok?'🎉 答對了！<br><small>'+esc(full(p))+'　'+esc(p[5])+'</small>':'再聽一次試試看。';
+  };
+  $("#dshow").onclick=function(){var p=list[idx],f=$("#df");f.className="fb";f.innerHTML=esc(full(p))+'<br><small style="font-weight:400">'+esc(p[5])+'</small>'};
+  $("#di").addEventListener("keydown",function(e){if(e.key==="Enter")$("#dc").click()});
+  draw();
+};
+
+ACT.quiz=function(){
+  var LET=["A","B","C","D"];
+  act.innerHTML='<h2>理解測驗</h2><p class="hint">選好答案後按「對答案」，不確定的題目可以回看影片。</p><div id="qs"></div><div class="row"><button class="go" id="qc">對答案</button><button class="go alt" id="qr0">重做</button><span id="qr" style="font-weight:700"></span></div>';
+  L.quiz.forEach(function(q,qi){
+    var d=document.createElement("div");d.className="q";
+    var p=document.createElement("p");p.appendChild(document.createTextNode((qi+1)+". "+q[0]));
+    p.appendChild(mini("▶ 回看 "+fmt(q[3]),function(){goVideo(Math.max(0,q[3]-6),q[3]+18)}));
+    d.appendChild(p);
+    q[1].forEach(function(o,oi){var lb=document.createElement("label");lb.innerHTML='<input type="radio" name="q'+qi+'" value="'+oi+'"> ('+LET[oi]+') '+esc(o);d.appendChild(lb)});
+    $("#qs").appendChild(d);
+  });
+  $("#qr0").onclick=ACT.quiz;
+  $("#qc").onclick=function(){
+    var sc=0;
+    L.quiz.forEach(function(q,qi){
+      document.querySelectorAll('input[name="q'+qi+'"]').forEach(function(r,oi){
+        var lb=r.parentNode;lb.classList.remove("good","bad");
+        if(oi===q[2])lb.classList.add("good");else if(r.checked)lb.classList.add("bad");
+        if(r.checked&&oi===q[2])sc++;
+      });
+    });
+    $("#qr").textContent="得分 "+sc+" / "+L.quiz.length;
+  };
+};
+
+ACT.sheet=function(){
+  var V=L.vocab.slice(0,8);
+  function blank(v){return v[3].replace(new RegExp(v[0].replace(/e$/,"e?")+"\\w*","i"),'<span class="blank"></span>')}
+  act.innerHTML='<div class="sheet"><h2>學習單：'+esc(L.title)+'</h2><div class="nm"><div>班級 <span>&nbsp;</span></div><div>座號 <span>&nbsp;</span></div><div>姓名 <span>&nbsp;</span></div></div>'+
+    '<h3>A. 選字填空</h3><p class="hint">單字庫：'+V.map(function(v){return v[0]}).join("、")+'（必要時改變字形）</p><ol>'+V.map(function(v){return '<li>'+blank(v)+' <small>('+esc(v[2])+')</small></li>'}).join("")+'</ol>'+
+    '<h3>B. 邊看邊聽，填入空格</h3><ol>'+L.phrases.slice(0,6).map(function(p){return '<li>'+esc(p[3]).replace("___",'<span class="blank"></span>')+' <small>('+esc(p[5])+')</small></li>'}).join("")+'</ol></div>';
+};
+
+ACT.dub=function(){
+  act.innerHTML='<h2>配音秀</h2><p class="hint">選一個角色來演，另一個角色由電腦唸。輪到你時，大聲唸出來，再按「我唸完了」。</p><div id="sc"></div>';
+  L.show.forEach(function(sc){
+    var box=document.createElement("div");box.className="scn";
+    box.innerHTML='<h3>'+esc(sc.t)+'</h3><div class="dls"></div><div class="row ctl"></div><div class="fb" style="min-height:1.4em"></div>';
+    var dls=box.querySelector(".dls"),ctl=box.querySelector(".ctl"),fb=box.querySelector(".fb"),rows=[];
+    sc.l.forEach(function(ln){
+      var role=L.roles[ln[0]],d=document.createElement("div");d.className="dl";
+      d.innerHTML='<span class="who" style="background:'+role.color+'">'+role.emoji+' '+esc(ln[1])+'</span><div class="tx">'+bOnly(ln[2])+'<small>'+esc(ln[3])+'</small></div>';
+      var sp=mini("🔊",function(){speak(ln[2],L.pitch[ln[1]])});sp.setAttribute("aria-label","聽範例");d.appendChild(sp);
+      dls.appendChild(d);rows.push(d);
+    });
+    function run(mine){
+      var my=++dubToken,i=0;
+      function mark(k){rows.forEach(function(r,x){r.classList.toggle("now",x===k)})}
+      function step(){
+        if(my!==dubToken)return;
+        if(i>=sc.l.length){mark(-1);fb.textContent="🎉 演完了！";return}
+        var ln=sc.l[i];mark(i);
+        if(mine&&ln[0]===mine){
+          fb.innerHTML='輪到你了！ <button class="mini" id="dd">我唸完了</button>';
+          fb.querySelector("#dd").onclick=function(){if(my!==dubToken)return;i++;step()};
+        }else{fb.textContent="";speak(ln[2],L.pitch[ln[1]],function(){if(my!==dubToken)return;i++;step()})}
+      }
+      step();
+    }
+    function btn(label,fn,alt){var b=document.createElement("button");b.className="go"+(alt?" alt":"");b.type="button";b.textContent=label;b.onclick=fn;ctl.appendChild(b)}
+    btn("▶ 全部聽",function(){run(null)});
+    btn("👦 我演 Charlie",function(){run("c")},true);
+    btn("👧 我演 Lola",function(){run("l")},true);
+    btn("⏹ 停止",function(){dubToken++;try{speechSynthesis.cancel()}catch(e){}rows.forEach(function(r){r.classList.remove("now")});fb.textContent=""},true);
+    btn("🎬 看原片段",function(){goVideo(sc.s,sc.e)},true);
+    $("#sc").appendChild(box);
+  });
+};
+
+ACT.useful=function(){
+  act.innerHTML='<h2>實用句</h2><p class="hint">按喇叭聽發音，按「影片」回到劇情裡聽一次。</p><div class="grp" id="gp"></div>';
+  L.useful.forEach(function(g){
+    var h=document.createElement("h3");h.textContent=g[0];$("#gp").appendChild(h);
+    g[1].forEach(function(u){
+      var d=document.createElement("div");d.className="us";
+      d.innerHTML='<div class="tx"><b>'+esc(u[2])+'</b><span>'+esc(u[3])+'</span><em>'+esc(u[4])+'</em></div>';
+      d.appendChild(mini("🔊",function(){speak(u[2])}));
+      d.appendChild(mini("▶ 影片 "+fmt(u[0]),function(){goVideo(Math.max(0,u[0]-1),u[1]+1,u[2])}));
+      $("#gp").appendChild(d);
+    });
+  });
+};
+
+buildLines();setRate(1);render();
+})();
+</script>
+
+</body></html>
