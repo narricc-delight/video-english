@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>看影片學英文：Time Sandwich（體育班模式）</title>
+<meta name="claude:search" content="An English listening lesson page built around a cartoon episode in which a dog makes the greatest sandwich and a magician steals it, for junior-high learners in Taiwan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lesson-style.css">
+</head>
+<body>
+<!-- 這一課的內容：改這裡就好。畫面和功能在 lesson-engine.js、外觀在 lesson-style.css -->
+<script>
+window.LESSON = {
+  "id": "time-sandwich",
+  "title": "Time Sandwich",
+  "grade": "八年級",
+  "vid": "UPsdJDfeomc",
+  "pdf": "time-sandwich-worksheet.pdf",
+  "lang": "en-US",
+  "roles": {"j": {"emoji": "🐶", "color": "#c47a12"}, "f": {"emoji": "👦", "color": "#2a6f97"}, "b": {"emoji": "🎮", "color": "#2f8f6a"}, "m": {"emoji": "🧙", "color": "#7b4bb3"}},
+  "pitch": {"Jake": 0.9, "Finn": 1.25, "BMO": 1.7, "Magic Man": 0.75},
+  "scenes": [
+    [0, 16, "Jake asks Finn and BMO to play quietly.", "Jake 請 Finn 和 BMO 安靜地玩。"],
+    [16, 38, "Jake gets into the zone.", "Jake 專心進入做三明治的狀態。"],
+    [38, 82, "Jake makes his sandwich step by step.", "Jake 一步一步做三明治。"],
+    [82, 96, "The greatest sandwich ever!", "史上最棒的三明治！"],
+    [96, 130, "Magic Man takes the sandwich.", "魔法人搶走了三明治。"],
+    [130, 160, "Magic Man gives Jake a little riddle.", "魔法人出了一個小謎語給 Jake。"],
+    [160, 190, "Magic Man is super slow. Finn and Jake go in.", "魔法人變成超慢動作，Finn 和 Jake 走進去。"],
+    [190, 250, "Five hours later! Jake needs help.", "五個小時過去了！Jake 需要幫忙。"],
+    [250, 292, "BMO has a plan.", "BMO 有一個計畫。"],
+    [292, 317, "The ending: BMO lied!", "結局：BMO 說謊了！"]
+  ],
+  "vocab": [
+    ["quietly", "adv.", "安靜地", "Please read quietly in the library.", "請在圖書館安靜地閱讀。", 10.6],
+    ["pickle", "n.", "醃黃瓜", "I don’t like pickles in my hamburger.", "我不喜歡漢堡裡的醃黃瓜。", 54.3],
+    ["cucumber", "n.", "小黃瓜", "Mom cut a cucumber for the salad.", "媽媽切了一條小黃瓜做沙拉。", 65.2],
+    ["onion", "n.", "洋蔥", "Cutting onions makes me cry.", "切洋蔥會讓我流眼淚。", 68.1],
+    ["bacon", "n.", "培根", "We had bacon and eggs for breakfast.", "我們早餐吃了培根和蛋。", 75.3],
+    ["glow", "v.", "發光", "The stars glow in the night sky.", "星星在夜空中發光。", 86.0],
+    ["gross", "adj.", "噁心的", "This old milk smells gross.", "這瓶放太久的牛奶聞起來很噁心。", 119.2],
+    ["riddle", "n.", "謎語", "Can you guess the answer to this riddle?", "你猜得出這個謎語的答案嗎？", 135.9],
+    ["solution", "n.", "解決辦法", "We need a solution to this problem.", "我們需要一個解決這個問題的辦法。", 252.5],
+    ["hurry", "v.", "趕快", "Hurry, or we’ll miss the bus!", "快一點，不然我們會錯過公車！", 258.8]
+  ],
+  "phrases": [
+    [82.95, 85.85, 1, "This is the ___ sandwich I’ve ever made.", "greatest", "這是我做過最棒的三明治。"],
+    [85.85, 87.3, 1, "Is it ___?", "glowing", "它在發光嗎？"],
+    [90.9, 93.55, 3, "I know you want to eat ___, and I’m cool with that.", "the whole thing", "我知道你想把整個吃掉，我沒意見。"],
+    [121.85, 123.9, 1, "It’s got my ___, so it’s mine now.", "germs", "上面有我的細菌了，所以現在是我的。"],
+    [132.25, 136.9, 2, "Look, if you ___ your sandwich, you’ll have to solve my little riddle.", "really want", "聽著，如果你真的想要你的三明治，就得解開我的小謎語。"],
+    [151.6, 153.2, 3, "You try and come up with something ___.", "on the spot", "你試試看當場想出一個啊。"],
+    [171.8, 173.95, 1, "Why did he ___ himself with my sandwich?", "freeze", "他為什麼把自己和我的三明治一起冰凍起來？"],
+    [225.45, 227.15, 2, "Whoa, ___ were we in there?", "how long", "哇，我們在裡面待了多久？"],
+    [281.95, 285.5, 3, "Jake, you will have your sandwich back before my board ___.", "hits the ground", "Jake，在我的滑板落地之前，你就會拿回你的三明治。"],
+    [296.25, 297.5, 1, "He ___ to me.", "lied", "他騙了我。"]
+  ],
+  "quiz": [
+    ["What is Jake making?", ["A pizza", "A sandwich", "A cake", "Some soup"], 1, 38],
+    ["What does Jake ask Finn and BMO to do?", ["Play quietly", "Help him cook", "Go outside", "Buy some bacon"], 0, 9],
+    ["What does Finn ask about the sandwich?", ["Is it hot?", "Is it glowing?", "Is it big?", "Is it yours?"], 1, 85],
+    ["Who takes Jake’s sandwich?", ["Finn", "BMO", "Magic Man", "A bird"], 2, 97],
+    ["What must Jake do to get his sandwich back?", ["Pay money", "Solve a riddle", "Make a new sandwich", "Sing a song"], 1, 132],
+    ["Why does Magic Man move so slowly?", ["He is very sleepy.", "He is in a super slow-motion bubble.", "He is frozen in ice.", "He is very old."], 1, 174],
+    ["How long are Finn and Jake in there?", ["Five minutes", "One hour", "Five hours", "Five days"], 2, 225],
+    ["What is BMO really doing?", ["Getting the sandwich back", "Making a skateboard video", "Eating the sandwich", "Calling Magic Man"], 1, 275]
+  ],
+  "useful": [
+    ["🍳 專心做事", [[11.85, 13.9, "I need to get into the zone.", "我需要專心進入狀態。", "get into the zone：全神貫注"], [50.95, 53.1, "All right, now we’re getting somewhere.", "好，現在有進展了。", "get somewhere：有進展"], [62.65, 63.75, "Now we’re rolling!", "現在順利進行了！", "be rolling：進行得很順"], [71.75, 72.45, "Almost done.", "快好了。", "almost：幾乎"], [79.45, 80.9, "It’s amazing.", "太棒了。", "amazing：令人驚嘆的"]]],
+    ["🤝 分享與要東西", [[88.7, 90.1, "You guys want some?", "你們要來一點嗎？", "口語常省略 Do：(Do) you want some?"], [90.0, 91.0, "It’s cool, man.", "沒關係啦。", "It’s cool. 沒關係、不用了"], [115.85, 117.6, "That’s a good-looking sandwich.", "那是個好看的三明治。", "good-looking：好看的"], [117.55, 118.85, "What are you gonna do with it?", "你要拿它做什麼？", "gonna ＝ going to"], [130.3, 131.15, "Give it back!", "還給我！", "give … back：歸還"]]],
+    ["😖 驚訝與抱怨", [[148.65, 150.2, "That’s not even a riddle.", "那根本不算謎語。", "not even：根本不是"], [153.05, 154.0, "It’s hard!", "很難耶！", "It’s hard. 很難"], [170.5, 171.9, "What’s he doing in there?", "他在裡面做什麼？", "What’s ＋人＋doing? 正在做什麼"], [181.3, 182.5, "That’s gross.", "好噁心。", "gross：噁心的"], [243.2, 244.5, "You’re not helping!", "你根本幫不上忙！", "not helping：沒幫上忙、越幫越忙"]]],
+    ["💡 想辦法", [[244.4, 246.7, "Oh, you need help? I can help.", "喔，你需要幫忙？我可以幫忙。", "need help／can help"], [252.5, 253.9, "I have the solution.", "我有解決辦法了。", "solution：解決辦法"], [254.4, 256.3, "What? Are you serious?", "什麼？你是認真的嗎？", "Are you serious? 你說真的？"], [256.75, 258.25, "This plan will work.", "這個計畫會成功的。", "work：行得通"], [258.8, 260.15, "But we have to hurry.", "可是我們得快一點。", "have to＋原形動詞：必須"]]]
+  ],
+  "preds": [
+    {"t": 82.5, "q": "What will Jake think of his sandwich?", "zh": "Jake 會覺得他的三明治怎麼樣？", "o": ["It’s the greatest sandwich ever.", "It’s too small.", "It tastes bad."], "c": 0},
+    {"t": 96.8, "q": "Who will come and take the sandwich?", "zh": "誰會跑來拿走三明治？", "o": ["Finn", "Magic Man", "BMO"], "c": 1},
+    {"t": 129.8, "q": "What will Magic Man ask Jake to do?", "zh": "魔法人會要 Jake 做什麼？", "o": ["Solve a riddle", "Dance for him", "Make another sandwich"], "c": 0},
+    {"t": 224.8, "q": "How long were they in there?", "zh": "他們在裡面待了多久？", "o": ["Five minutes", "Five hours", "Five days"], "c": 1},
+    {"t": 274.5, "q": "What is BMO really doing?", "zh": "BMO 其實在做什麼？", "o": ["Making a skateboard video", "Saving the sandwich", "Eating the sandwich"], "c": 0}
+  ],
+  "show": [
+    {"t": "🎬 場景 1：史上最棒的三明治", "s": 82.9, "e": 95.0, "l": [["j", "Jake", "This is <b>the greatest</b> sandwich I’ve ever made!", "這是我做過最棒的三明治！"], ["f", "Finn", "Whoa! Is it <b>glowing</b>?", "哇！它在發光嗎？"], ["j", "Jake", "You guys <b>want some</b>?", "你們要來一點嗎？"], ["f", "Finn", "<b>It’s cool</b>, man. You can eat <b>the whole thing</b>.", "沒關係啦，你可以整個吃掉。"]]},
+    {"t": "🎬 場景 2：魔法人的小謎語", "s": 115.8, "e": 154.0, "l": [["m", "Magic Man", "That’s a <b>good-looking</b> sandwich.", "那是個好看的三明治。"], ["j", "Jake", "<b>Give it back</b>, you animal!", "還給我，你這個野蠻人！"], ["m", "Magic Man", "If you really want it, you’ll have to <b>solve my little riddle</b>.", "如果你真的想要，就得解開我的小謎語。"], ["j", "Jake", "That’s <b>not even</b> a riddle!", "那根本不算謎語！"]]},
+    {"t": "🎬 場景 3：BMO 的計畫", "s": 252.4, "e": 261.0, "l": [["b", "BMO", "I have <b>the solution</b>, Jake.", "Jake，我有解決辦法了。"], ["j", "Jake", "What? <b>Are you serious</b>?", "什麼？你是認真的嗎？"], ["b", "BMO", "Yes. This plan <b>will work</b>.", "是的，這個計畫會成功的。"], ["b", "BMO", "But we <b>have to hurry</b>!", "可是我們得快一點！"]]}
+  ],
+  "ws": {"grid": ["KLEMSGEMORMVU", "WSQSDLURINVYH", "JNOUKOIRJSKAN", "BRTCIWKAMUTSV", "GAIEBEVVKOLOW", "LPCUYITPATOLB", "WALOIVOLJTNUU", "KFLFNKLUYIITJ", "MDCUCUMBEROIA", "TWEJHURRYRNOH", "VIHKRIDDLEFNW", "NVYDDUKKWHOFC", "KVGTOIHDBRGKT"], "place": [["CUCUMBER", 8, 2, 8, 9], ["SOLUTION", 3, 11, 10, 11], ["QUIETLY", 1, 2, 7, 8], ["PICKLE", 5, 1, 0, 6], ["RIDDLE", 10, 4, 10, 9], ["ONION", 5, 10, 9, 10], ["BACON", 3, 0, 7, 4], ["GROSS", 4, 0, 0, 4], ["HURRY", 9, 4, 9, 8], ["GLOW", 0, 5, 3, 5]]},
+  "vdefs": {"quietly": "without making much noise", "pickle": "a small cucumber kept in salty or sour water", "cucumber": "a long green vegetable you often eat in salads", "onion": "a round vegetable with a strong smell that can make you cry", "bacon": "thin pieces of salty meat from a pig", "glow": "to give out a soft, steady light", "gross": "very unpleasant; disgusting", "riddle": "a funny or tricky question you must guess the answer to", "solution": "a way to fix a problem", "hurry": "to move or do something quickly"}
+};
+</script>
+<script src="lesson-engine.js"></script>
+<script src="pe-mode.js"></script>
+</body>
+</html>
