@@ -1,4 +1,4 @@
-/* 看影片學英文 — 共用程式 第 2 版（lesson-engine2.js）：配音秀改成全班版＋組別計分板＋音量計，只給新課使用
+/* 看影片學英文 — 共用程式 第 2 版（lesson-engine2.js）：配音秀改成全班版＋組別計分板＋音量計；單字卡可加圖（LESSON.vimg），只給新課使用
    每一課的網頁只放 window.LESSON 資料，這個檔負責畫面與所有功能。 */
 (function(){
 const L=window.LESSON;
@@ -29,10 +29,10 @@ const decks={
    <div class="row">${playA(p[0],p[1],'播放 '+mmss(p[0]))}<button class="say" data-slow-play>🐢 慢速再聽</button><button class="say" data-chk>檢查</button><button class="say" data-ans>看答案</button><button class="say" data-dzh>${s.zh?'收起中文':'💡 中文提示'}</button></div><div class="msg" id="msg"></div>`},
   dot:i=>st.dict.done[i]===true},
  vocab:{title:'重點單字',items:vocab,hint:'🔊 電腦語音　▶ 影片原音（最自然）　<label class="vpick">聲音 <select id="voice" aria-label="選擇語音"></select></label>',
-  card:v=>`<p class="word">${esc(v[0])}</p><div><span class="pos">${esc(v[1])}</span><span class="mean">${esc(v[2])}</span></div>
+  card:v=>{const im=(L.vimg||{})[v[0]],head=`<p class="word">${esc(v[0])}</p><div><span class="pos">${esc(v[1])}</span><span class="mean">${esc(v[2])}</span></div>`;return `${im?`<div class="vtop"><img class="vimg" src="${im}" alt=""><div class="vtx">${head}</div></div>`:head}
    ${st.vocab.def?`<div class="vdef"><b>📖</b> <span class="en">${esc(vdefs[v[0]]||'')}</span></div>`:''}
    <div class="ex"><div class="en">${esc(v[3])}</div><div class="zh">${esc(v[4])}</div></div>
-   <div class="row"><button class="say" data-def>${st.vocab.def?'收起英文解釋':'📖 英文解釋'}</button><button class="say" data-speak="${esc(v[0])}">🔊 單字</button><button class="say" data-speak="${esc(v[3])}" data-slow="1">🔊 例句</button>${playA(v[5],v[5]+8,'看片段')}</div>`,
+   <div class="row"><button class="say" data-def>${st.vocab.def?'收起英文解釋':'📖 英文解釋'}</button><button class="say" data-speak="${esc(v[0])}">🔊 單字</button><button class="say" data-speak="${esc(v[3])}" data-slow="1">🔊 例句</button>${playA(v[5],v[5]+8,'看片段')}</div>`},
   dot:()=>false},
  quiz:{title:'看懂了嗎？',items:quiz,hint:'',
   card:(q,i)=>{const p=st.quiz.picked;
@@ -341,6 +341,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #gBar .sp{flex:1}#gBar button,#gBar select{font:inherit;border:0;border-radius:10px;padding:3px 10px;background:#fff;color:#5a3418;cursor:pointer}
 #gBar .gt{display:inline-flex;align-items:center;gap:6px;background:#fbe9d0}#gBar .gt b{min-width:1.5em;text-align:center;font-size:1.2em;color:#c8371f}
 #gBar .gt.lead{outline:3px solid #ffd54a}
+.vtop{display:flex;align-items:center;gap:4cqmin}.vtop .vtx{min-width:0}.vimg{flex:none;height:min(30cqh,40cqmin);max-width:42cqw;object-fit:contain;border-radius:14px;border:2px solid var(--line);background:#fff}
 .gpop{position:fixed;z-index:95;pointer-events:none;font:700 clamp(28px,4vw,60px) Fredoka,sans-serif;color:#c8371f;text-shadow:0 2px 0 #fff;animation:gpop 1.1s ease-out forwards}
 @keyframes gpop{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-80px) scale(1.3)}}
 .cs{display:flex;flex-direction:column;gap:6px;min-height:0;height:100%}
