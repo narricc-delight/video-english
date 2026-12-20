@@ -1,4 +1,4 @@
-/* 看影片學英文 — 共用程式 第 2 版（lesson-engine2.js）：配音秀改成全班版＋組別計分板＋音量計；單字卡可加圖（LESSON.vimg），只給新課使用
+/* 看影片學英文 — 共用程式 第 2 版（lesson-engine2.js）：配音秀改成全班版＋組別計分板＋音量計；單字卡可加圖（LESSON.vimg）；專注版面（每頁只放主角，影片只在影片頁／看片段小浮窗／靜音配音出現），只給新課使用
    每一課的網頁只放 window.LESSON 資料，這個檔負責畫面與所有功能。 */
 (function(){
 const L=window.LESSON;
@@ -52,11 +52,11 @@ const decks={
 };
 const draw=k=>{
  const d=decks[k],s=st[k],n=d.items.length,el=document.getElementById(k);
- el.innerHTML=`<div class="deck"><div class="dhead"><h2>${d.title}</h2><span class="count">${d.count?esc(d.count()):''}　第 ${s.i+1} / ${n} ${k==='vocab'?'個':'題'}</span></div>
+ const un=k==='vocab'?'個':k==='show'?'場':'題';
+ el.innerHTML=`<div class="deck"><div class="dhead"><h2>${d.title}${d.hint?'<button class="qhelp" data-help aria-label="說明">❓</button>':''}</h2><span class="count">${d.count?esc(d.count()):''}　第 ${s.i+1} / ${n} ${un}</span><div class="nav navsm"><button data-prev ${s.i===0?'disabled':''}>← 上一${un}</button><button data-next ${s.i===n-1?'disabled':''}>下一${un} →</button>${k==='quiz'?'<button data-reset>重來</button>':''}</div></div>
   ${d.hint?`<p class="hint" style="margin:0">${d.hint}</p>`:''}
   <div class="card">${d.card(d.items[s.i],s.i)}</div>
-  <div class="dots">${d.items.map((_,j)=>`<i class="${j===s.i?'on':d.dot(j)?'done':''}"></i>`).join('')}</div>
-  <div class="nav"><button data-prev ${s.i===0?'disabled':''}>← 上一${k==='vocab'?'個':'題'}</button><button data-next ${s.i===n-1?'disabled':''}>下一${k==='vocab'?'個':'題'} →</button>${k==='quiz'?'<button data-reset style="flex:0 0 auto;padding:0 14px">重來</button>':''}</div></div>`;
+  <div class="dots">${d.items.map((_,j)=>`<i class="${j===s.i?'on':d.dot(j)?'done':''}"></i>`).join('')}</div></div>`;
  const vs=el.querySelector('#voice');if(vs&&window.__fill)window.__fill(vs);
  try{if(k===cur)nowPanel()}catch(x){}
 };
@@ -402,7 +402,7 @@ const CS={mode:'echo',line:0,rev:{},rot:0,run:null,team:0,slow:false,msg:'',kara
 st.show.mode=st.show.mode||'echo';
 const roleList=sc=>[...new Set(sc.l.map(x=>x[1]))];
 const teamOf=(sc,name)=>{const r=roleList(sc).indexOf(name);return ((r+CS.rot)%G.n)+1};
-const MODES=[['echo','🎤 跟讀暖身'],['role','🎭 分組配角色'],['mute','🔇 靜音配音'],['cloze','❓ 口說填空'],['solo','🎙 個人錄音']];
+const MODES=[['echo','🎤 跟讀'],['role','🎭 分組配角色'],['mute','🔇 靜音配音'],['cloze','🗣 口說填空'],['solo','🎙 個人錄音']];
 const TIPS={echo:'聽一句原音 → 全班照著亮字的節奏跟念。按「▶ 全部跟讀」會自動一句一句來。',
  role:'每組認領一個角色，亮起來的句子由那一組站起來一起念，念完按 +1 / +2。',
  mute:'影片消音播放，跟著畫面和亮字現場配音！選好上場的組別再按開始。',
@@ -412,19 +412,19 @@ const oldCard=decks.show.card;
 decks.show.hint='';
 decks.show.card=(sc,i)=>{
  const m=st.show.mode;
- const bar=`<div class="csm">${MODES.map(([k,t])=>`<button data-cs="mode" data-m="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}<span class="sp"></span><button data-cs="vm" aria-pressed="${!!VM.on}">📢 音量計</button><button data-cs="zh" aria-pressed="${!!st.show.zh[i]}">中文</button></div>`;
+ const bar=`<div class="csm">${MODES.map(([k,t])=>`<button data-cs="mode" data-m="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}<span class="sp"></span><button data-cs="vm" aria-pressed="${!!VM.on}">📢</button><button data-cs="zh" aria-pressed="${!!st.show.zh[i]}">中文</button><button data-help aria-pressed="${document.body.classList.contains('help')}">❓</button></div>`;
  if(m==='solo')return `<div class="cs">${bar}<p class="cstip">${TIPS.solo}</p>${oldCard(sc,i)}</div>`;
  const zh=st.show.zh[i];
  const lines=sc.l.map((l,j)=>{const W=lineWords(l);const words=W.map((o,k)=>{return `<span class="wd" data-k="${k}">${tokHTML(o,m==='cloze'&&o.bold,CS.rev[j])}</span>`}).join(' ');
   const tag=m==='role'?`<span class="gtag">第${teamOf(sc,l[1])}組</span>`:'';
-  return `<div class="sline ${(m==='role'||m==='echo'||m==='cloze')&&j===CS.line?'cur':''}" data-cs="line" data-j="${j}"><span class="who c-${l[0]}">${(ROLES[l[0]]||{}).emoji||'🎭'} ${esc(l[1])}${tag}:</span>${words}${zh?`<span class="lz">${esc(l[3])}</span>`:''}</div>`}).join('');
+  return `<div class="sline ${j===CS.line?'cur':Math.abs(j-CS.line)===1?'nb':''}" data-cs="line" data-j="${j}"><span class="who c-${l[0]}">${(ROLES[l[0]]||{}).emoji||'🎭'} ${esc(l[1])}${tag}:</span>${words}${zh?`<span class="lz">${esc(l[3])}</span>`:''}</div>`}).join('');
  const teams=Array.from({length:G.n},(_,k)=>k+1);
  let ctl='';
- if(m==='echo')ctl=`<button class="pri" data-cs="echoAll">${CS.run==='echo'?'⏹ 停止':'▶ 全部跟讀'}</button><button data-cs="one">🔊 聽這句</button><button data-cs="echoOne">🎤 聽完跟念這句</button><button data-cs="slow" aria-pressed="${CS.slow}">${CS.slow?'🐢 慢速中':'🐢 慢速'}</button><button data-cs="prev">← 上一句</button><button data-cs="next">下一句 →</button>`;
+ if(m==='echo')ctl=`<button class="pri" data-cs="echoAll">${CS.run==='echo'?'⏹ 停止':'▶ 全部跟讀'}</button><button data-cs="echoOne">🔊 聽完跟念</button><button data-cs="slow" aria-pressed="${CS.slow}">${CS.slow?'🐢 慢速中':'🐢 慢速'}</button><button data-cs="prev">← 上一句</button><button data-cs="next">下一句 →</button>`;
  if(m==='role')ctl=`<button data-cs="rot">🔄 換角色</button><button data-cs="one">🔊 原音</button><button data-cs="prev">← 上一句</button><button class="pri" data-cs="next">下一句 →</button><span class="csmsg">這句是第${teamOf(sc,sc.l[CS.line][1])}組：</span><button class="aw" data-cs="aw" data-g="${teamOf(sc,sc.l[CS.line][1])}" data-d="1">+1</button><button class="aw" data-cs="aw" data-g="${teamOf(sc,sc.l[CS.line][1])}" data-d="2">+2</button>`;
  if(m==='mute')ctl=`<span>上場：</span><button data-cs="team" data-g="0" aria-pressed="${CS.team===0}">全班</button>${teams.map(g=>`<button data-cs="team" data-g="${g}" aria-pressed="${CS.team===g}">第${g}組</button>`).join('')}<button class="pri" data-cs="muteGo">${CS.run==='mute'?'⏹ 停止':'🎬 3、2、1 開始配音'}</button><button data-cs="orig">▶ 先看原片段</button>${CS.msg==='done'?(CS.team?`<button class="aw" data-cs="aw" data-g="${CS.team}" data-d="1">第${CS.team}組 +1</button><button class="aw" data-cs="aw" data-g="${CS.team}" data-d="2">+2</button><button class="aw" data-cs="aw" data-g="${CS.team}" data-d="3">+3</button>`:teams.map(g=>`<button class="aw" data-cs="aw" data-g="${g}" data-d="1">第${g}組 +1</button>`).join('')):''}`;
  if(m==='cloze')ctl=`<button class="pri" data-cs="clozePlay">▶ 播到空格前</button><button class="g" data-cs="reveal">👀 揭曉</button><button data-cs="prev">← 上一句</button><button data-cs="next">下一句 →</button><span>答對：</span>${teams.map(g=>`<button class="aw" data-cs="aw" data-g="${g}" data-d="1">第${g}組 +1</button>`).join('')}`;
- return `<div class="cs">${bar}<div class="stitle">${esc(sc.t)}</div><p class="cstip">${TIPS[m]}</p>${VM.on?vmHTML():''}<div class="csl">${lines}</div><div class="csb">${ctl}</div></div>`};
+ return `<div class="cs">${bar}<div class="stitle">${esc(sc.t)}</div><p class="cstip">${TIPS[m]}</p>${VM.on?vmHTML():''}<div class="csl focus">${lines}</div><div class="csb">${ctl}</div></div>`};
 // ---- playback ----
 const can=()=>ready&&player&&player.getCurrentTime;
 const stopAll=()=>{CS.tok=(CS.tok||0)+1;CS.run=null;clearTimeout(CS.tm);cancelAnimationFrame(CS.raf);CS.raf=0;try{if(can()){player.pauseVideo();if(dubMuted){player.unMute();dubMuted=false}}}catch(x){}seg=null};
@@ -436,17 +436,17 @@ const sl=()=>document.querySelectorAll('#show .csl .sline');
 const lit=(j,t)=>{const sc=showData[st.show.i];sl().forEach((el,jj)=>{const T=lineTimes(sc.l[jj]),[s,e]=sc.l[jj][4]||[0,0];el.querySelectorAll('.wd').forEach(w=>{const k=+w.dataset.k,on=(j==null||jj===j)&&t>=T[k]&&(k+1>=T.length?t<e:t<T[k+1]);w.classList.toggle('lit',on);w.classList.toggle('past',(j==null||jj===j)&&t>=(T[k+1]??e))})})};
 const clearLit=()=>sl().forEach(el=>el.querySelectorAll('.wd').forEach(w=>w.classList.remove('lit','past')));
 // follow video time
-setInterval(()=>{if(cur!=='show'||!can()||!CS.follow)return;const t=player.getCurrentTime();if(player.getPlayerState&&player.getPlayerState()!==1&&!seg)return;lit(CS.follow==='all'?null:CS.line,t)},90);
+setInterval(()=>{if(cur!=='show'||!can()||!CS.follow)return;const t=player.getCurrentTime();if(player.getPlayerState&&player.getPlayerState()!==1&&!seg)return;if(CS.follow==='all'){const L2=showData[st.show.i].l;let j=0;L2.forEach((x,jj)=>{if(x[4]&&t>=x[4][0]-0.05)j=jj});if(j!==CS.line){CS.line=j;markCur()}}lit(CS.follow==='all'?null:CS.line,t)},90);
 // simulated clock karaoke for the repeat phase
 const kara=(j,cb)=>{const tk=CS.tok;const l=showData[st.show.i].l[j],[s,e]=l[4]||[0,1],k=CS.slow?1/0.75:1,dur=(e-s)*k,t0=performance.now();
  const yt=document.querySelectorAll('#show .csl .sline')[j];if(yt){yt.querySelector('.yt')?.remove();yt.insertAdjacentHTML('beforeend','<span class="yt">👉 換你們念！</span>')}
  const step=()=>{if(tk!==CS.tok)return;const el=(performance.now()-t0)/1000;lit(j,s+el/k);if(el<dur+0.6){CS.raf=requestAnimationFrame(step)}else{CS.raf=0;yt&&yt.querySelector('.yt')?.remove();cb&&cb()}};CS.raf=requestAnimationFrame(step)};
 const waitSeg=cb=>{const tk=CS.tok;const ch=()=>{if(tk!==CS.tok)return;if(seg){CS.tm=setTimeout(ch,120)}else cb()};CS.tm=setTimeout(ch,300)};
-const markCur=()=>sl().forEach((el,jj)=>el.classList.toggle('cur',jj===CS.line));
+const markCur=()=>sl().forEach((el,jj)=>{el.classList.toggle('cur',jj===CS.line);el.classList.toggle('nb',Math.abs(jj-CS.line)===1)});
 const echoLine=(j,next)=>{const l=showData[st.show.i].l[j];CS.line=j;markCur();CS.follow='line';clearLit();
  if(!playRange(l[4][0],l[4][1]))return;waitSeg(()=>{CS.follow=null;clearLit();kara(j,()=>{clearLit();next&&next()})})};
 const echoAll=()=>{const sc=showData[st.show.i];CS.run='echo';draw('show');const go=j=>{if(CS.run!=='echo')return;if(j>=sc.l.length){CS.run=null;draw('show');return}echoLine(j,()=>go(j+1))};go(CS.line)};
-const muteGo=()=>{const sc=showData[st.show.i];CS.msg='';CS.run='mute';draw('show');let c=3;cd.textContent=c;cd.classList.add('on');
+const muteGo=()=>{const sc=showData[st.show.i];CS.msg='';CS.run='mute';CS.line=0;draw('show');let c=3;cd.textContent=c;cd.classList.add('on');
  const tk=CS.tok;const tick=()=>{c--;if(CS.run!=='mute'||tk!==CS.tok){cd.classList.remove('on');return}if(c>0){cd.textContent=c;CS.tm=setTimeout(tick,900)}else{cd.textContent='🎬';CS.tm=setTimeout(()=>cd.classList.remove('on'),500);
   CS.follow='all';if(!playRange(sc.s,sc.e,{mute:true})){CS.run=null;return}waitSeg(()=>{CS.follow=null;clearLit();CS.run=null;CS.msg='done';draw('show')})}};CS.tm=setTimeout(tick,900)};
 const clozePause=l=>{const W=lineWords(l),T=lineTimes(l),k=W.findIndex(o=>o.bold);return k<0?l[4][1]:Math.max(l[4][0]+0.2,T[k]-0.12)};
@@ -498,6 +498,41 @@ document.getElementById('show').addEventListener('click',e=>{const b=e.target.cl
  VM.peak=0;VM.ch={over:0};VM.msg='';b.textContent='⏱ 挑戰中…';let left=5;const m=document.getElementById('vmMsg');m.textContent='大聲念！ 5';m.className='';
  const t=setInterval(()=>{left--;if(left>0){m.textContent='大聲念！ '+left;return}clearInterval(t);const ok=VM.ch.over>=8;VM.ch=null;
   VM.msg=ok?`🎉 第${VM.team}組達標！ +1`:'差一點！再大聲一點';VM.msgOk=ok;if(ok)award(VM.team,1,b);b.textContent='🎯 5 秒音量挑戰';m.textContent=VM.msg;m.className=ok?'ok':''},1000)});
+
+// ---- 專注版面：每頁只放主角 ----
+document.head.insertAdjacentHTML('beforeend',`<style>
+.app.practice main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.app.practice .left{position:fixed;right:18px;bottom:18px;width:min(34vw,440px);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s;overflow:visible}
+.app.practice .left>:not(.player){display:none!important}
+.app.practice .player{height:auto!important;width:100%!important;max-height:none!important;align-self:auto!important;box-shadow:0 10px 30px rgba(0,0,0,.35);border:3px solid #fff}
+body.vfloat .app.practice .left{opacity:1;pointer-events:auto}
+body.vmute .app.practice main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
+body.vmute .app.practice .left{position:static;opacity:1;pointer-events:auto;width:auto;justify-content:center}
+body.vmute .app.practice .player{box-shadow:none;border:0}
+.app.practice .hint,.cs .cstip{display:none!important}
+body.help .app.practice .hint{display:block!important}body.help .cs .cstip{display:block!important}
+.qhelp,[data-help]{font:700 .7em "Noto Sans TC",sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.05em .45em;margin-left:.4em;cursor:pointer;vertical-align:middle}
+body.help .qhelp,body.help [data-help]{background:var(--red);border-color:var(--red);color:#fff}
+.dhead .navsm{margin-left:auto;gap:6px}.navsm button{flex:0 0 auto!important;min-height:0!important;padding:.2em .8em;font-size:calc(var(--k)*clamp(14px,1vw,20px))!important}
+.csl.focus{justify-content:center;overflow:hidden}
+.csl.focus .sline{display:none!important}
+.csl.focus .sline.cur{display:flex!important;font-size:calc(var(--k)*clamp(22px,5.6cqmin,64px))!important;padding:.45em .9em!important}
+.csl.focus .sline.nb{display:flex!important;opacity:.4;font-size:calc(var(--k)*clamp(14px,2.8cqmin,28px))!important}
+.uslist .usg{display:none}.uslist .usg.on{display:block}.uslist .usg h3{display:none}
+.usgt{display:flex;flex-wrap:wrap;gap:6px;flex:1}.usgt button{font:700 calc(var(--k)*clamp(14px,1.05vw,21px)) "Noto Sans TC",sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:.2em .7em;cursor:pointer}.usgt button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+body.help .qhelp,body.help [data-help]{background:#ffe8a3!important;border-color:#fb8500!important;color:var(--ink)!important}
+.vtop .vimg{height:min(44cqh,46cqmin)!important;max-width:46cqw!important}
+@media(max-width:720px){body.vmute .app.practice main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}.app.practice .left{width:46vw}}
+</style>`);
+const hb=(sel)=>{const h=document.querySelector(sel);if(h&&!h.querySelector('[data-help]'))h.insertAdjacentHTML('beforeend','<button class="qhelp" data-help aria-label="說明">❓</button>')};
+hb('#ws .dhead h2');
+{const ul=document.getElementById('uslist'),gs=[...ul.querySelectorAll('.usg')],hd=document.querySelector('#useful .ushead');
+ if(gs.length&&hd){hd.querySelector('h2').insertAdjacentHTML('afterend',`<div class="usgt">${gs.map((g,i)=>`<button data-usg="${i}" aria-pressed="${i===0}">${esc(g.querySelector('h3').textContent)}</button>`).join('')}</div>`);
+  const pick=i=>{gs.forEach((g,j)=>g.classList.toggle('on',j===i));hd.querySelectorAll('[data-usg]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.usg===i))};pick(0);
+  hd.addEventListener('click',e=>{const b=e.target.closest('[data-usg]');if(b)pick(+b.dataset.usg)})}}
+// 實用句沒有說明文字，就不放 ❓
+document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;e.preventDefault();document.body.classList.toggle('help');document.querySelectorAll('[data-help]').forEach(x=>x.setAttribute('aria-pressed',document.body.classList.contains('help')))});
+setInterval(()=>{const b=document.body;if(b.dataset.tab!==cur)b.dataset.tab=cur;b.classList.toggle('vmute',cur==='show'&&st.show.mode==='mute');b.classList.toggle('vfloat',(cur==='vocab'||cur==='quiz')&&!!seg)},150);
 draw('show');
 }
 
