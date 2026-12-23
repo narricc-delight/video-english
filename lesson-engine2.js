@@ -15,7 +15,7 @@ const ROLES=L.roles||{},LANG=L.lang||'en-US';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const yurl=t=>'https://www.youtube.com/watch?v='+VID+'&t='+Math.floor(t)+'s';
-const playA=(s,e,label)=>`<a class="play" href="${yurl(s)}" target="_blank" rel="noopener" data-s="${s}" data-e="${e}">▶ ${label}</a>`;
+const playA=(s,e,label,view)=>`<a class="play${view?' view':''}" href="${yurl(s)}" target="_blank" rel="noopener" data-s="${s}" data-e="${e}"${view?' data-view="1"':''}>${view?'🎬':'▶'} ${label}</a>`;
 
 document.getElementById('scenes').innerHTML=scenes.map(c=>`<a class="sc" href="${yurl(c[0])}" target="_blank" rel="noopener" data-s="${c[0]}" data-e="${c[1]}"><span class="t">${mmss(c[0])}${preds.some(p=>p.t>=c[0]&&p.t<c[1])?' 🔮':''}</span><span class="en">${esc(c[2])}</span><span class="zh">${esc(c[3])}</span></a>`).join('');
 
@@ -26,13 +26,13 @@ const decks={
  dict:{title:'聽一聽，填空格',items:phrases,hint:'按 ▶ 播放，把聽到的字填進空格，有兩個字以上就用空白隔開。★ 易　★★ 中　★★★ 難',
   card:(p,i)=>{const [a,b]=p[3].split('___'),s=st.dict;
    return `<p class="lvl">${'★'.repeat(p[2])}<span>${['','易','中','難'][p[2]]}</span></p><p class="ph en">${esc(a)}<input id="inp" style="width:${(p[4].length*0.62+1.6).toFixed(1)}em" value="${esc(s.typed[i]||'')}" class="${s.done[i]===true?'ok':s.done[i]===false?'no':''}" aria-label="填空" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(b)}</p>${s.zh?`<p class="zh">${esc(p[5])}</p>`:''}
-   <div class="row">${playA(p[0],p[1],'播放 '+mmss(p[0]))}<button class="say" data-slow-play>🐢 慢速再聽</button><button class="say" data-chk>檢查</button><button class="say" data-ans>看答案</button><button class="say" data-dzh>${s.zh?'收起中文':'💡 中文提示'}</button></div><div class="msg" id="msg"></div>`},
+   <div class="row">${playA(p[0],p[1],'播放 '+mmss(p[0]))}<button class="say" data-slow-play>🐢 慢速再聽</button>${playA(p[0],p[1],'看片段',1)}<button class="say" data-chk>檢查</button><button class="say" data-ans>看答案</button><button class="say" data-dzh>${s.zh?'收起中文':'💡 中文提示'}</button></div><div class="msg" id="msg"></div>`},
   dot:i=>st.dict.done[i]===true},
  vocab:{title:'重點單字',items:vocab,hint:'🔊 電腦語音　▶ 影片原音（最自然）　<label class="vpick">聲音 <select id="voice" aria-label="選擇語音"></select></label>',
   card:v=>{const im=(L.vimg||{})[v[0]],head=`<p class="word">${esc(v[0])}</p><div><span class="pos">${esc(v[1])}</span><span class="mean">${esc(v[2])}</span></div>`;return `${im?`<div class="vtop"><img class="vimg" src="${im}" alt=""><div class="vtx">${head}</div></div>`:head}
    ${st.vocab.def?`<div class="vdef"><b>📖</b> <span class="en">${esc(vdefs[v[0]]||'')}</span></div>`:''}
    <div class="ex"><div class="en">${esc(v[3])}</div><div class="zh">${esc(v[4])}</div></div>
-   <div class="row"><button class="say" data-def>${st.vocab.def?'收起英文解釋':'📖 英文解釋'}</button><button class="say" data-speak="${esc(v[0])}">🔊 單字</button><button class="say" data-speak="${esc(v[3])}" data-slow="1">🔊 例句</button>${playA(v[5],v[5]+8,'看片段')}</div>`},
+   <div class="row"><button class="say" data-def>${st.vocab.def?'收起英文解釋':'📖 英文解釋'}</button><button class="say" data-speak="${esc(v[0])}">🔊 單字</button><button class="say" data-speak="${esc(v[3])}" data-slow="1">🔊 例句</button>${playA(v[5],v[5]+8,'看片段',1)}</div>`},
   dot:()=>false},
  quiz:{title:'看懂了嗎？',items:quiz,hint:'',
   card:(q,i)=>{const p=st.quiz.picked;
@@ -40,13 +40,13 @@ const decks={
    return `<div class="qmode"><button data-qmode="l" aria-pressed="${L}">👂 聽力版</button><button data-qmode="r" aria-pressed="${!L}">📖 閱讀版</button></div>
    ${hide?`<p class="q qhide">🎧 聽題目，選出正確答案</p>`:`<p class="q en">${esc(q[0])}</p>`}
    <div class="row qbtns"><button class="say" data-qsay>🔊 聽題目</button>${hide?`<button class="say" data-qshow>👀 顯示題目</button>`:''}</div><div class="opts">${q[1].map((o,j)=>{let c='';if(i in p){if(j===q[2])c='right';else if(j===p[i])c='wrong'}
-    return `<button class="opt ${c}" data-o="${j}" ${i in p?'disabled':''}>${'ABCD'[j]}. ${esc(o)}</button>`}).join('')}</div><div class="row">${playA(q[3],q[3]+10,'回去看這段')}</div>`},
+    return `<button class="opt ${c}" data-o="${j}" ${i in p?'disabled':''}>${'ABCD'[j]}. ${esc(o)}</button>`}).join('')}</div><div class="row">${playA(q[3],q[3]+10,'回去看這段',1)}</div>`},
   dot:i=>i in st.quiz.picked,
   count:()=>{const p=st.quiz.picked,n=Object.keys(p).length,ok=Object.entries(p).filter(([i,o])=>quiz[i][2]===o).length;return n?`答對 ${ok} / ${n}`:''}},
  show:{title:'🎭 配音秀',items:showData,hint:'💡 玩法：請被抽到的同學分角色，用最誇張的演技大聲唸出對話！按 🔴 錄音開始演，演完按 ⏹ 停止，電腦會聽你們唸得對不對並給分。',
   card:(sc,i)=>`<div class="show"><div class="stitle">${esc(sc.t)}</div>${sc.l.map(([c,r,x,z])=>`<div class="sline"><span class="who c-${c}">${(ROLES[c]||{}).emoji||'🎭'} ${esc(r)}:</span><span class="en">“${x}”</span>${st.show.zh[i]?`<div class="slz">${esc(z)}</div>`:''}</div>`).join('')}
    <button class="smask ${st.show.zh[i]?'on':''}" data-zh>${st.show.zh[i]?'🙈 隱藏中文翻譯':'👉 點擊解鎖中文翻譯'}</button>
-   <div class="row" style="margin-top:4px">${playA(sc.s,sc.e,'看原片段')}<button class="say" data-demo>🔊 電腦示範</button><button class="say" data-pick>🎲 抽人上台</button>${scores[i]?`<button class="play" data-score style="background:#e69138">🏅 看分數</button><span class="lastscore">上次得分 ${scores[i].n} 分 ${'⭐'.repeat(scores[i].st)}</span>`:''}</div>
+   <div class="row" style="margin-top:4px">${playA(sc.s,sc.e,'看原片段',1)}<button class="say" data-demo>🔊 電腦示範</button><button class="say" data-pick>🎲 抽人上台</button>${scores[i]?`<button class="play" data-score style="background:#e69138">🏅 看分數</button><span class="lastscore">上次得分 ${scores[i].n} 分 ${'⭐'.repeat(scores[i].st)}</span>`:''}</div>
    <div class="rec"><button class="play" data-rec="go">🔴 錄音</button><button class="say" data-rec="stop">⏹ 停止</button><button class="say" data-rec="play">▶ 播放錄音</button><span class="recmsg" id="recMsg">${recs[i]?'已有一段錄音，可以播放或重錄':''}</span></div></div>`,
   dot:i=>!!recs[i]}
 };
@@ -62,7 +62,7 @@ const draw=k=>{
 };
 Object.keys(decks).forEach(draw);
 {let n=0;document.getElementById('uslist').innerHTML=useful.map(([g,items])=>`<section class="usg"><h3>${g}</h3>${items.map(it=>{n++;return `<div class="us" id="us${n}"><span class="usn">${n}</span><div><div class="uss en">${esc(it[2])}</div><div class="usz">${esc(it[3])}</div><div class="ust">${esc(it[4])}</div></div>
- <div class="usb"><a class="play" href="${yurl(it[0])}" target="_blank" rel="noopener" data-s="${it[0]}" data-e="${it[1]}" data-us="${n}">▶ 原音 ${mmss(it[0])}</a><button class="say" data-speak="${esc(it[2])}" data-us="${n}">🔊</button></div></div>`}).join('')}</section>`).join('')}
+ <div class="usb"><a class="play" href="${yurl(it[0])}" target="_blank" rel="noopener" data-s="${it[0]}" data-e="${it[1]}" data-us="${n}">▶ 原音 ${mmss(it[0])}</a><a class="play view" href="${yurl(it[0])}" target="_blank" rel="noopener" data-s="${it[0]}" data-e="${it[1]}" data-view="1" data-us="${n}">🎬 看片段</a><button class="say" data-speak="${esc(it[2])}" data-us="${n}">🔊</button></div></div>`}).join('')}</section>`).join('')}
 document.getElementById('uslist').addEventListener('click',e=>{const b=e.target.closest('[data-us]');if(b)document.querySelectorAll('.us').forEach(el=>el.classList.toggle('on',el.id==='us'+b.dataset.us))},true);
 const zhBtn=document.getElementById('zhBtn');
 zhBtn.addEventListener('click',()=>{const on=zhBtn.getAttribute('aria-pressed')!=='true';zhBtn.setAttribute('aria-pressed',on);zhBtn.textContent=on?'中文 顯示中':'中文 已隱藏';document.getElementById('useful').classList.toggle('hidezh',!on)});
@@ -93,7 +93,7 @@ const speak=(txt,slow)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesi
 document.addEventListener('change',e=>{if(e.target.id==='voice'){voiceName=e.target.value;try{localStorage.setItem('burrito-voice',voiceName)}catch(x){}speak('Hello! This is my voice.')}});
 
 // player
-let player=null,ready=false,seg=null,loop=false;
+let player=null,ready=false,seg=null,loop=false,view=false;
 const goFallback=()=>{if(!ready)document.body.classList.add('fb')};
 const timer=setTimeout(goFallback,6000);
 window.onYouTubeIframeAPIReady=()=>{
@@ -215,7 +215,7 @@ const srStart=()=>{heard=[];if(!SR)return;try{srec=new SR();srec.lang=LANG;srec.
 const srStop=i=>{if(!SR||!srec){return}srOn=false;let fired=false;const fin=()=>{if(fired)return;fired=true;scores[i]=gradeScene(showData[i],heard.join(' '));if(st.show.i===i)draw('show');try{nowPanel()}catch(x){}scoreShow(i)};srDone=fin;try{srec.stop()}catch(x){fin()}setTimeout(fin,2500)};
 const celebrate=big=>{const n=big?60:24;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=(big?Math.random()*100:40+Math.random()*30)+'vw';d.style.background=['#c8371f','#4f7a28','#e69138','#3d85c6','#f1c232'][i%5];d.style.animationDelay=(Math.random()*.3)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}};
 let slowOn=false;
-const slowPlay=()=>{const p=phrases[st.dict.i];if(!ready){window.open(yurl(p[0]),'_blank');return}slowOn=true;player.setPlaybackRate(0.75);seg=[p[0],p[1]];player.seekTo(p[0],true);player.playVideo()};
+const slowPlay=()=>{const p=phrases[st.dict.i];if(!ready){window.open(yurl(p[0]),'_blank');return}view=false;slowOn=true;player.setPlaybackRate(0.75);seg=[p[0],p[1]];player.seekTo(p[0],true);player.playVideo()};
 const fsBtn=document.getElementById('fsBtn');
 if(!document.documentElement.requestFullscreen)fsBtn.style.display='none';
 fsBtn.addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}});
@@ -289,7 +289,7 @@ const dubPlay=mute=>{if(!ready){const m=document.getElementById('dubMsg');if(m)m
 document.addEventListener('input',e=>{if(e.target.id==='inp')st.dict.typed[st.dict.i]=e.target.value});
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-s]');
- if(a&&ready){e.preventDefault();seg=[+a.dataset.s,+a.dataset.e];player.seekTo(seg[0],true);player.playVideo();return}
+ if(a&&ready){e.preventDefault();view=!!a.dataset.view;seg=[+a.dataset.s,+a.dataset.e];player.seekTo(seg[0],true);player.playVideo();return}
  const r=e.target.closest('[data-rate]');
  if(r&&ready){player.setPlaybackRate(+r.dataset.rate);document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-pressed',x===r));return}
  const lb=e.target.closest('#loopBtn');
@@ -412,7 +412,7 @@ const oldCard=decks.show.card;
 decks.show.hint='';
 decks.show.card=(sc,i)=>{
  const m=st.show.mode;
- const bar=`<div class="csm">${MODES.map(([k,t])=>`<button data-cs="mode" data-m="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}<span class="sp"></span><button data-cs="vm" aria-pressed="${!!VM.on}">📢</button><button data-cs="zh" aria-pressed="${!!st.show.zh[i]}">中文</button><button data-help aria-pressed="${document.body.classList.contains('help')}">❓</button></div>`;
+ const bar=`<div class="csm">${MODES.map(([k,t])=>`<button data-cs="mode" data-m="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}<span class="sp"></span>${m!=='mute'?'<button data-cs="view">🎬 看片段</button>':''}<button data-cs="vm" aria-pressed="${!!VM.on}">📢</button><button data-cs="zh" aria-pressed="${!!st.show.zh[i]}">中文</button><button data-help aria-pressed="${document.body.classList.contains('help')}">❓</button></div>`;
  if(m==='solo')return `<div class="cs">${bar}<p class="cstip">${TIPS.solo}</p>${oldCard(sc,i)}</div>`;
  const zh=st.show.zh[i];
  const lines=sc.l.map((l,j)=>{const W=lineWords(l);const words=W.map((o,k)=>{return `<span class="wd" data-k="${k}">${tokHTML(o,m==='cloze'&&o.bold,CS.rev[j])}</span>`}).join(' ');
@@ -428,7 +428,7 @@ decks.show.card=(sc,i)=>{
 // ---- playback ----
 const can=()=>ready&&player&&player.getCurrentTime;
 const stopAll=()=>{CS.tok=(CS.tok||0)+1;CS.run=null;clearTimeout(CS.tm);cancelAnimationFrame(CS.raf);CS.raf=0;try{if(can()){player.pauseVideo();if(dubMuted){player.unMute();dubMuted=false}}}catch(x){}seg=null};
-const playRange=(s,e,o={})=>{if(!can()){window.open('https://www.youtube.com/watch?v='+VID+'&t='+Math.floor(s)+'s','_blank');return false}
+const playRange=(s,e,o={})=>{view=false;if(!can()){window.open('https://www.youtube.com/watch?v='+VID+'&t='+Math.floor(s)+'s','_blank');return false}
  if(o.mute){player.mute();dubMuted=true}else{try{player.unMute()}catch(x){}}
  if(CS.slow&&!o.mute){slowOn=true;player.setPlaybackRate(0.75)}
  seg=[s,e];player.seekTo(s,true);player.playVideo();return true};
@@ -458,6 +458,7 @@ document.getElementById('show').addEventListener('click',e=>{
  if(a==='vm'){VM.on?vmStop():vmStart();return}
  if(a==='line'){if(st.show.mode==='mute')return;stopAll();CS.line=+b.dataset.j;markCur();return}
  if(a==='prev'||a==='next'){stopAll();CS.line=Math.max(0,Math.min(sc.l.length-1,CS.line+(a==='next'?1:-1)));draw('show');return}
+ if(a==='view'){stopAll();CS.follow='line';clearLit();if(playRange(l[4][0],l[4][1]))view=true;return}
  if(a==='one'){stopAll();CS.follow='line';clearLit();playRange(l[4][0],l[4][1]);return}
  if(a==='echoOne'){stopAll();CS.run='one';echoLine(CS.line,()=>{CS.run=null});return}
  if(a==='echoAll'){if(CS.run==='echo'){stopAll();clearLit();draw('show')}else{stopAll();echoAll()}return}
@@ -509,6 +510,7 @@ body.vfloat .app.practice .left{opacity:1;pointer-events:auto}
 body.vmute .app.practice main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
 body.vmute .app.practice .left{position:static;opacity:1;pointer-events:auto;width:auto;justify-content:center}
 body.vmute .app.practice .player{box-shadow:none;border:0}
+.play.view{background:#2a6f97!important;border-color:#2a6f97!important}
 .app.practice .hint,.cs .cstip{display:none!important}
 body.help .app.practice .hint{display:block!important}body.help .cs .cstip{display:block!important}
 .qhelp,[data-help]{font:700 .7em "Noto Sans TC",sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.05em .45em;margin-left:.4em;cursor:pointer;vertical-align:middle}
@@ -532,7 +534,7 @@ hb('#ws .dhead h2');
   hd.addEventListener('click',e=>{const b=e.target.closest('[data-usg]');if(b)pick(+b.dataset.usg)})}}
 // 實用句沒有說明文字，就不放 ❓
 document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;e.preventDefault();document.body.classList.toggle('help');document.querySelectorAll('[data-help]').forEach(x=>x.setAttribute('aria-pressed',document.body.classList.contains('help')))});
-setInterval(()=>{const b=document.body;if(b.dataset.tab!==cur)b.dataset.tab=cur;b.classList.toggle('vmute',cur==='show'&&st.show.mode==='mute');b.classList.toggle('vfloat',(cur==='vocab'||cur==='quiz')&&!!seg)},150);
+setInterval(()=>{const b=document.body;if(b.dataset.tab!==cur)b.dataset.tab=cur;b.classList.toggle('vmute',cur==='show'&&st.show.mode==='mute');b.classList.toggle('vfloat',cur!=='video'&&!!seg&&view&&!(cur==='show'&&st.show.mode==='mute'))},150);
 draw('show');
 }
 
